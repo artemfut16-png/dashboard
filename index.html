@@ -1066,7 +1066,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 
 <script src="./assets/overview.js"></script>
-<link rel="stylesheet" href="dashboard-theme.css?v=40">
+<link rel="stylesheet" href="dashboard-theme.css?v=41">
 <style>
 #listBody .board .col{padding:0;border:0!important;background:transparent!important;backdrop-filter:none!important}
 .board .col header{box-sizing:border-box;width:100%;padding:8px 12px;border:1px solid #393939;border-radius:10px;background:#191919}
@@ -1118,10 +1118,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var
 
   <main>
     <section id="v-list">
-      <div class="crm-toolbar"><div class="crm-tabs"><button class="btn crm-tab active" data-crm-tab="deals">Сделки</button><button class="btn crm-tab" data-crm-tab="companies">Компании</button><button class="btn crm-tab" data-crm-tab="contacts">Контакты</button></div><div class="crm-actions"><button class="btn" id="crmBoard" type="button">Канбан</button><button class="btn" id="crmList" type="button">Список</button><button class="btn primary" id="crmCreate" type="button">Создать сделку</button></div></div>
+      <div class="crm-toolbar"><div class="crm-tabs"><strong>Лиды</strong></div><div class="crm-actions"><button class="btn" id="crmBoard" type="button">Канбан</button><button class="btn" id="crmList" type="button">Список</button><button class="btn primary" id="crmCreate" type="button">Создать лид</button></div></div>
       <div class="filters">
         <label class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="q" placeholder="Поиск по имени, телефону, региону, заметкам" aria-label="Поиск"></label>
-        <button class="btn" id="importOpen" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Добавить лид</button>
+        <button class="btn" id="importOpen" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Импорт лидов</button>
       </div>
       <div id="importBox" hidden style="margin-bottom:14px">
       <div class="panel">
@@ -1167,71 +1167,46 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var
 
 <aside id="drawer" hidden>
   <div class="scrim" id="scrim"></div>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dPhone">
-    <div class="sh-head">
-      <div style="min-width:0">
-        <div class="dname" id="dName" hidden></div>
+  <div class="sheet lead-sheet" role="dialog" aria-modal="true" aria-labelledby="dName">
+    <div class="lead-modal-bar"><span>Карточка лида</span><button class="x" id="dClose" aria-label="Закрыть" type="button">×</button></div>
+    <div class="lead-scroll">
+      <div class="lead-heading">
+        <div class="lead-back">CRM / Лиды</div>
+        <h2 id="dName"></h2>
         <div class="big-phone" id="dPhone"></div>
         <div class="sh-meta" id="dMeta"></div>
-        <div class="dstatus"><span>Колонка</span><span id="dStatus"></span></div>
-        <div class="dstatus"><label for="fLeadSource">Источник лида</label><span class="selwrap"><select id="fLeadSource" class="pill" aria-label="Источник лида">
-          <option value="">Не указан</option><option value="auto">Автообзвон</option><option value="threads">Тредс</option><option value="referral">Рекомендации</option><option value="cold">Холодный звонок</option>
-        </select></span></div>
+        <div class="lead-stage-label">Стадия лида <strong id="leadStageName"></strong></div>
+        <div class="lead-stages" id="leadStages" aria-label="Стадии лида"></div>
+        <span id="dStatus" hidden></span>
       </div>
-      <button class="x" id="dClose" aria-label="Закрыть">×</button>
-    </div>
-    <div class="sh-body">
-      <div class="sec"><h3>О сделке</h3><div class="fields"><label class="full">Название сделки<input id="fDealName" autocomplete="off" placeholder="Название сделки"></label><label>Сумма сделки, ₽<input id="fAmount" type="number" min="0" step="0.01" placeholder="Без оценки"></label><label>Ответственный<input id="fOwner" autocomplete="off" placeholder="Не указан"></label><label class="full">Следующий шаг<input id="fNextStep" autocomplete="off" placeholder="Не указан"></label><label>Дата контроля<input id="fControlDate" type="date"></label></div></div>
-      <div class="sec"><h3>Клиент</h3>
-        <div class="fields">
-          <label>Имя клиента<input id="fName" autocomplete="off" placeholder="Например, Иван"></label>
-          <label class="full">Компания<input id="fCompany" autocomplete="off" placeholder="Название компании"></label>
-          <label>Контакт<input id="fPhone" type="tel" autocomplete="off" placeholder="+7 900 000-00-00"></label>
-          <label>Регион<input id="fRegion" list="regionList" autocomplete="off" placeholder="Например, Ленинградская область"></label>
-          <datalist id="regionList"></datalist>
-          <label>Продукт<select id="fProduct">
-            <option value="">Не выбран</option>
-            <option>Модульные дома</option>
-            <option>Каркасные дома</option>
-            <option>Каменные дома</option>
-          </select></label>
-          <label class="full">Ресурс
-            <span class="resrow">
-              <input id="fRes" type="url" inputmode="url" autocomplete="off" placeholder="Ссылка на Авито, сайт, Яндекс, соцсеть">
-              <a class="btn" id="fResOpen" href="#" target="_blank" rel="noopener" hidden>Открыть</a>
-            </span>
-          </label>
+      <div class="lead-columns">
+        <div class="lead-panel lead-info">
+          <h3>О лиде</h3>
+          <div class="fields">
+            <label>Имя клиента<input id="fName" autocomplete="off" placeholder="Не указано"></label>
+            <label>Компания<input id="fCompany" autocomplete="off" placeholder="Не указана"></label>
+            <label>Телефон<input id="fPhone" type="tel" autocomplete="off" placeholder="Не указан"></label>
+            <label>Регион<input id="fRegion" list="regionList" autocomplete="off" placeholder="Не указан"></label>
+            <datalist id="regionList"></datalist>
+            <label>Источник лида<select id="fLeadSource"><option value="">Не указан</option><option value="auto">Автообзвон</option><option value="threads">Тредс</option><option value="referral">Рекомендации</option><option value="cold">Холодный звонок</option></select></label>
+            <label>Продукт<select id="fProduct"><option value="">Не выбран</option><option>Модульные дома</option><option>Каркасные дома</option><option>Каменные дома</option></select></label>
+            <label>Есть отдел продаж<select id="fSales"><option value="">Не указано</option><option value="yes">Да</option><option value="no">Нет</option></select></label>
+            <label>Работает с Авито<select id="fAvito"><option value="">Не указано</option><option value="yes">Да</option><option value="no">Нет</option></select></label>
+            <label class="full">Ресурс<span class="resrow"><input id="fRes" type="url" inputmode="url" autocomplete="off" placeholder="Ссылка на Авито, сайт, Яндекс, соцсеть"><a class="btn" id="fResOpen" href="#" target="_blank" rel="noopener" hidden>Открыть</a></span></label>
+          </div>
+        </div>
+        <div class="lead-right">
+          <div class="lead-panel lead-history">
+            <div class="lead-panel-head"><h3>История лида</h3><button class="btn" id="dTaskAdd" type="button">+ Задача</button></div>
+            <label class="lead-comment-label" for="dNote">Комментарий</label>
+            <textarea id="dNote" rows="3" placeholder="Добавить комментарий…"></textarea>
+            <div class="lead-comment-actions"><span class="hint">Ctrl+Enter</span><button class="btn primary" id="dNoteAdd" type="button">Добавить комментарий</button></div>
+            <ul class="hist" id="dHist"></ul>
+          </div>
+          <div class="lead-panel"><h3>Задачи по лиду</h3><ul class="rlist dtasks" id="dTasks"></ul></div>
         </div>
       </div>
-      <div class="sec"><h3>Квалификация</h3>
-        <div class="fields">
-          <label>Есть отдел продаж<select id="fSales">
-            <option value="">Не указано</option>
-            <option value="yes">Да</option>
-            <option value="no">Нет</option>
-          </select></label>
-          <label>Работает с Авито<select id="fAvito">
-            <option value="">Не указано</option>
-            <option value="yes">Да</option>
-            <option value="no">Нет</option>
-          </select></label>
-        </div>
-      </div>
-      <div class="sec">
-        <h3>Задачи</h3>
-        <ul class="rlist dtasks" id="dTasks"></ul>
-        <button class="btn primary" id="dTaskAdd" type="button" style="align-self:flex-start;margin-top:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Добавить задачу</button>
-      </div>
-      <div class="sec">
-        <h3>Заметки и история</h3>
-        <textarea id="dNote" rows="3" placeholder="Что обсудили, договорённости, возражения…"></textarea>
-        <div class="irow" style="margin-top:6px"><button class="btn primary" id="dNoteAdd">Добавить заметку</button><span class="hint">Ctrl+Enter</span></div>
-        <ul class="hist" id="dHist"></ul>
-      </div>
-    </div>
-    <div class="sh-foot">
-      <span class="hint num" id="dId"></span>
-      <span id="dDelWrap"><button class="btn danger" id="dDel">Удалить лид</button></span>
+      <div class="sh-foot"><span class="hint num" id="dId"></span><span id="dDelWrap"><button class="btn danger" id="dDel">Удалить лид</button></span></div>
     </div>
   </div>
 </aside>
@@ -1776,10 +1751,12 @@ function resetDel(){ $('#dDelWrap').innerHTML = '<button class="btn danger" id="
 function renderDrawer(){
   const l = leads.get(openId);
   if (!l){ closeLead(); return; }
-  $('#dPhone').textContent = l.phone || '—';
+  $('#dPhone').textContent = l.phone || '';
+  $('#leadStageName').textContent = S[l.status]?.name || '';
+  $('#leadStages').innerHTML = STATUSES.map(s => `<button type="button" data-set-status="${esc(s.k)}" aria-pressed="${s.k === l.status}">${esc(s.name)}</button>`).join('');
   if (!$('#dStatus').contains(document.activeElement)) $('#dStatus').innerHTML = statusSelect(l);
   $('#dMeta').textContent = [l.region, tzLabel(l.tz), l.createdAt ? 'создан ' + createdLabel(l.createdAt, true) : ''].filter(Boolean).join(' · ');
-  $('#dName').textContent = [l.name, l.company].filter(Boolean).join(' · '); $('#dName').hidden = !(l.name || l.company);
+  $('#dName').textContent = l.name || l.company || l.dealName || l.phone || 'Лид';
   if (document.activeElement !== $('#fCompany')) $('#fCompany').value = l.company || '';
   if (document.activeElement !== $('#fName')) $('#fName').value = l.name || '';
   if (document.activeElement !== $('#fPhone')) $('#fPhone').value = l.phone || '';
@@ -1798,7 +1775,7 @@ function renderDrawer(){
     if (e.kind === 'note') return `<li class="note">${when}<div class="txt">${esc(e.text)}</div></li>`;
     if (e.kind === 'status') return `<li>${when}Статус: <span class="pill s-${e.from}">${esc(S[e.from]?.name || OLD_NAMES[e.from] || e.from)}</span> → <span class="pill s-${e.to}">${esc(S[e.to]?.name || OLD_NAMES[e.to] || e.to)}</span></li>`;
     if (e.kind === 'import') return `<li>${when}Лид добавлен из таблицы</li>`;
-    if (e.kind === 'created') return `<li>${when}Сделка создана</li>`;
+    if (e.kind === 'created') return `<li>${when}Лид создан</li>`;
     if (e.kind === 'task') return `<li>${when}Задача выполнена: ${esc(e.text)}</li>`;
     return '';
   }).join('');
@@ -3644,7 +3621,7 @@ $('#logoutBtn').addEventListener('click', async () => { await sb.auth.signOut();
 </body>
 </html>
 
-<script src="dashboard-crm.js?v=1" defer></script>
+<script src="dashboard-crm.js?v=2" defer></script>
 <script src="dashboard-calendar.js?v=4" defer></script>
 
 <script src="dashboard-overview.js?v=34" defer></script>
