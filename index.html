@@ -1066,7 +1066,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 
 <script src="./assets/overview.js"></script>
-<link rel="stylesheet" href="dashboard-theme.css?v=39">
+<link rel="stylesheet" href="dashboard-theme.css?v=40">
 <style>
 #listBody .board .col{padding:0;border:0!important;background:transparent!important;backdrop-filter:none!important}
 .board .col header{box-sizing:border-box;width:100%;padding:8px 12px;border:1px solid #393939;border-radius:10px;background:#191919}
@@ -1118,9 +1118,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var
 
   <main>
     <section id="v-list">
+      <div class="crm-toolbar"><div class="crm-tabs"><button class="btn crm-tab active" data-crm-tab="deals">Сделки</button><button class="btn crm-tab" data-crm-tab="companies">Компании</button><button class="btn crm-tab" data-crm-tab="contacts">Контакты</button></div><div class="crm-actions"><button class="btn" id="crmBoard" type="button">Канбан</button><button class="btn" id="crmList" type="button">Список</button><button class="btn primary" id="crmCreate" type="button">Создать сделку</button></div></div>
       <div class="filters">
         <label class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="q" placeholder="Поиск по имени, телефону, региону, заметкам" aria-label="Поиск"></label>
-        <button class="btn primary" id="importOpen" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Добавить лид</button>
+        <button class="btn" id="importOpen" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Добавить лид</button>
       </div>
       <div id="importBox" hidden style="margin-bottom:14px">
       <div class="panel">
@@ -1137,6 +1138,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var
         <div class="scroll" id="importPreview"></div>
       </div>
       </div>
+      <div class="crm-summary"><span id="crmCount"></span><button class="btn" id="crmExport" type="button">Экспорт CSV</button></div>
       <div id="listBody"></div>
     </section>
 
@@ -1179,6 +1181,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var
       <button class="x" id="dClose" aria-label="Закрыть">×</button>
     </div>
     <div class="sh-body">
+      <div class="sec"><h3>О сделке</h3><div class="fields"><label class="full">Название сделки<input id="fDealName" autocomplete="off" placeholder="Название сделки"></label><label>Сумма сделки, ₽<input id="fAmount" type="number" min="0" step="0.01" placeholder="Без оценки"></label><label>Ответственный<input id="fOwner" autocomplete="off" placeholder="Не указан"></label><label class="full">Следующий шаг<input id="fNextStep" autocomplete="off" placeholder="Не указан"></label><label>Дата контроля<input id="fControlDate" type="date"></label></div></div>
       <div class="sec"><h3>Клиент</h3>
         <div class="fields">
           <label>Имя клиента<input id="fName" autocomplete="off" placeholder="Например, Иван"></label>
@@ -1716,7 +1719,7 @@ function filtered(){
     if (filt.region !== 'all' && l.region !== filt.region) return false;
     if (!q) return true;
     if (qd.length >= 3 && (phoneDigits(l.phone).includes(qd) || String(l.id).includes(qd))) return true;
-    const hay = [l.name, l.company, l.product, l.region, ...(l.tasks||[]).map(t => t.text), ...(l.history||[]).map(h => h.text || '')].join(' ').toLowerCase();
+    const hay = [l.dealName, l.owner, l.nextStep, l.name, l.company, l.product, l.region, ...(l.tasks||[]).map(t => t.text), ...(l.history||[]).map(h => h.text || '')].join(' ').toLowerCase();
     return hay.includes(q);
   });
   arr.sort(sortNew);
@@ -1795,6 +1798,7 @@ function renderDrawer(){
     if (e.kind === 'note') return `<li class="note">${when}<div class="txt">${esc(e.text)}</div></li>`;
     if (e.kind === 'status') return `<li>${when}Статус: <span class="pill s-${e.from}">${esc(S[e.from]?.name || OLD_NAMES[e.from] || e.from)}</span> → <span class="pill s-${e.to}">${esc(S[e.to]?.name || OLD_NAMES[e.to] || e.to)}</span></li>`;
     if (e.kind === 'import') return `<li>${when}Лид добавлен из таблицы</li>`;
+    if (e.kind === 'created') return `<li>${when}Сделка создана</li>`;
     if (e.kind === 'task') return `<li>${when}Задача выполнена: ${esc(e.text)}</li>`;
     return '';
   }).join('');
@@ -3640,6 +3644,7 @@ $('#logoutBtn').addEventListener('click', async () => { await sb.auth.signOut();
 </body>
 </html>
 
+<script src="dashboard-crm.js?v=1" defer></script>
 <script src="dashboard-calendar.js?v=4" defer></script>
 
 <script src="dashboard-overview.js?v=34" defer></script>
