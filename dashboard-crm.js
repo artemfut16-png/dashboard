@@ -6,7 +6,6 @@
   renderList = function() {
     const arr = filtered();
     document.getElementById('crmBoard').classList.toggle('active', mode === 'board');
-    document.getElementById('crmList').classList.toggle('active', mode === 'list');
     document.getElementById('crmCount').textContent = `Найдено: ${arr.length}`;
     const html = mode === 'board' ? `<div class="board">${STATUSES.map(s=>{
       const items = arr.filter(l=>l.status===s.k);
@@ -20,7 +19,6 @@
   document.body.appendChild(dialog);
   document.addEventListener('click', e=>{
     if(e.target.closest('#crmBoard')){mode='board';renderList();return;}
-    if(e.target.closest('#crmList')){mode='list';renderList();return;}
     if(e.target.closest('#crmCreate')){dialog.showModal();return;}
     if(e.target.closest('[data-crm-close]')){dialog.close();return;}
     const item=e.target.closest('[data-crm-open]'); if(item){openLead(item.dataset.crmOpen);return;}

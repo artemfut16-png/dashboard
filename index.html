@@ -1066,7 +1066,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 
 <script src="./assets/overview.js"></script>
-<link rel="stylesheet" href="dashboard-theme.css?v=41">
+<link rel="stylesheet" href="dashboard-theme.css?v=42">
 <style>
 #listBody .board .col{padding:0;border:0!important;background:transparent!important;backdrop-filter:none!important}
 .board .col header{box-sizing:border-box;width:100%;padding:8px 12px;border:1px solid #393939;border-radius:10px;background:#191919}
@@ -1118,7 +1118,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var
 
   <main>
     <section id="v-list">
-      <div class="crm-toolbar"><div class="crm-tabs"><strong>Лиды</strong></div><div class="crm-actions"><button class="btn" id="crmBoard" type="button">Канбан</button><button class="btn" id="crmList" type="button">Список</button><button class="btn primary" id="crmCreate" type="button">Создать лид</button></div></div>
+      <div class="crm-toolbar"><div class="crm-actions"><button class="btn" id="crmBoard" type="button">Канбан</button><button class="btn primary" id="crmCreate" type="button">Создать лид</button></div></div>
       <div class="filters">
         <label class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="q" placeholder="Поиск по имени, телефону, региону, заметкам" aria-label="Поиск"></label>
         <button class="btn" id="importOpen" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Импорт лидов</button>
@@ -1171,7 +1171,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var
     <div class="lead-modal-bar"><span>Карточка лида</span><button class="x" id="dClose" aria-label="Закрыть" type="button">×</button></div>
     <div class="lead-scroll">
       <div class="lead-heading">
-        <div class="lead-back">CRM / Лиды</div>
         <h2 id="dName"></h2>
         <div class="big-phone" id="dPhone"></div>
         <div class="sh-meta" id="dMeta"></div>
@@ -3621,7 +3620,7 @@ $('#logoutBtn').addEventListener('click', async () => { await sb.auth.signOut();
 </body>
 </html>
 
-<script src="dashboard-crm.js?v=2" defer></script>
+<script src="dashboard-crm.js?v=3" defer></script>
 <script src="dashboard-calendar.js?v=4" defer></script>
 
 <script src="dashboard-overview.js?v=34" defer></script>
