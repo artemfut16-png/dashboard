@@ -1079,6 +1079,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var
 .monthly-finance .channel-table th:not(:first-child),.monthly-finance .channel-table td:not(:first-child){width:20%;text-align:center;border-left:1px solid #3b3b3b}
 .monthly-finance .channel-table td:not(:first-child){text-align:left}
 .monthly-finance .channel-table .finance-divider td{border-left:0}
+</style><style>
+.side{margin:16px 0 16px 16px;height:calc(100vh - 32px);border:1px solid #303030;border-radius:20px;background:#171717;padding:16px 8px;overflow-y:auto}.side .sbtn{min-height:44px;padding:10px 12px;border-radius:10px;color:#ddd}.side .sbtn[aria-current]{background:#3a3a3a;color:#fff;box-shadow:inset 0 0 0 1px #555}.side .sbtn[aria-current] svg{color:inherit}
+.sales-plan{padding:20px 0 40px;color:#eee}.sales-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:24px}.sales-heading h1{font-size:32px;margin:0}.sales-heading p,.sales-box p{color:#aaa}.sales-actions{display:flex;gap:8px;flex-wrap:wrap}.sales-actions select{background:#202020;color:#eee;border:1px solid #444;border-radius:9px;padding:10px}.sales-metrics,.sales-box{background:#161616;border:1px solid #303030;border-radius:14px;padding:22px;margin-bottom:16px}.sales-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.sales-metrics strong{display:block;font-size:28px}.sales-metrics span{color:#aaa}.sales-progress{grid-column:1/-1;height:6px;background:#333;border-radius:6px}.sales-progress span{display:block;background:#ddd;height:100%;border-radius:6px}.sales-box h2{font-size:18px;margin:0 0 16px}.sales-box table{width:100%;min-width:550px;border-collapse:collapse}.sales-box td,.sales-box th{text-align:left;border-bottom:1px solid #303030;padding:12px}.sales-box th{color:#999}.sales-bars{display:flex;height:180px;gap:8px}.sales-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}.sales-bar-pair{display:flex;align-items:end;gap:3px;height:150px;width:100%;justify-content:center}.sales-bar-pair span{width:12px;background:#ddd}.sales-bar-pair span+span{background:#777}.sales-bar-col small{color:#aaa;margin-top:6px}@media(max-width:860px){.side{margin:0;height:auto;border-radius:0 18px 18px 0}.sales-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.sales-metrics strong{font-size:22px}}
 </style></head>
 <body>
 <div id="login" hidden>
@@ -1097,7 +1100,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var
     <button class="sbtn" data-sect="tasks" title="Задачи"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span class="lbl">Задачи</span></button>
     <button class="sbtn" data-sect="projects" title="Проекты"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg><span class="lbl">Проекты</span></button>
     <button class="sbtn" data-sect="crm" title="CRM"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="lbl">CRM</span></button>
-    <section id="workspaceCalendar" class="workspace-calendar" aria-label="Календарь задач"></section>
+    <button class="sbtn" data-sect="salesplan" title="План продаж"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M6 16l5-5 4 3 5-7"/></svg><span class="lbl">План продаж</span></button><section id="workspaceCalendar" class="workspace-calendar" aria-label="Календарь задач"></section>
     <div class="navlbl" id="linksLbl">Ссылки</div>
     <a class="sbtn" id="driveLink" href="#" target="_blank" rel="noopener" title="Папка агентства на Google Диске"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 3h7.6l6.7 11.6-3.8 6.4H5.3L1.5 14.6z"/><path d="M8.2 3l6.7 11.6h7.6"/><path d="M15.8 3 5.3 21"/><path d="M1.5 14.6h7"/></svg><span class="lbl">Папка агентства</span><button class="sedit lbl" id="driveEdit" type="button" title="Изменить ссылку" aria-label="Изменить ссылку на папку">✎</button></a>
     <div id="linkList" class="navg"></div>
@@ -1159,7 +1162,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var
 
     <section id="v-projects" hidden></section>
 
-    <section id="v-dash" hidden></section>
+    <section id="v-dash" hidden></section><section id="v-salesplan" hidden></section>
   </main>
   </div>
   </div>
@@ -1719,17 +1722,17 @@ function renderList(){
 }
 
 function renderView(){
-  for (const v of ['list','tasks','ptasks','atasks','alltasks','projects','dash']) $('#v-' + v).hidden = v !== view;
+  for (const v of ['list','tasks','ptasks','atasks','alltasks','projects','dash','salesplan']) $('#v-' + v).hidden = v !== view;
   $('#taskTabs').hidden = !(view === 'tasks' || view === 'ptasks' || view === 'atasks' || view === 'alltasks');
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.view === view));
   if (view === 'list') renderList();
-  else if (view === 'dash') renderDash();
+  else if (view === 'dash') renderDash(); else if (view === 'salesplan') renderSalesPlan();
   else if (view === 'tasks') renderProjectsView();
   else if (view === 'projects' || view === 'ptasks' || view === 'atasks' || view === 'alltasks') renderProjectsView();
-  const sect = view === 'dash' ? 'an' : (view === 'tasks' || view === 'ptasks' || view === 'atasks' || view === 'alltasks') ? 'tasks' : view === 'projects' ? 'projects' : 'crm';
+  const sect = view === 'salesplan' ? 'salesplan' : view === 'dash' ? 'an' : (view === 'tasks' || view === 'ptasks' || view === 'atasks' || view === 'alltasks') ? 'tasks' : view === 'projects' ? 'projects' : 'crm';
   document.querySelectorAll('.sbtn').forEach(b => b.toggleAttribute('aria-current', b.dataset.sect === sect));
-  $('#crumbCur').textContent = {an: 'Аналитика', tasks: 'Задачи', projects: 'Проекты', crm: 'CRM'}[sect];
-  $('#pageTitle').innerHTML = {an: 'Аналитика <span class="dim">агентства</span>', tasks: 'Задачи', projects: 'Проекты <span class="dim">в работе</span>', crm: 'CRM <span class="dim">лиды и сделки</span>'}[sect];
+  $('#crumbCur').textContent = {an: 'Аналитика', tasks: 'Задачи', projects: 'Проекты', crm: 'CRM', salesplan: 'План продаж'}[sect];
+  $('#pageTitle').innerHTML = {an: 'Аналитика <span class="dim">агентства</span>', tasks: 'Задачи', projects: 'Проекты <span class="dim">в работе</span>', crm: 'CRM <span class="dim">лиды и сделки</span>', salesplan:'План продаж'}[sect];
   $('#app').classList.remove('mopen');
   $('#sub').textContent = ''; $('#sub').hidden = true;
 }
@@ -1843,7 +1846,7 @@ function toast(msg, err){
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
   const tab = e.target.closest('.tab'); if (tab){ view = tab.dataset.view; if (view !== 'dash') crmView = view; renderView(); return; }
-  const sb = e.target.closest('.sbtn[data-sect]'); if (sb){ view = sb.dataset.sect === 'an' ? 'dash' : sb.dataset.sect === 'tasks' ? 'alltasks' : sb.dataset.sect === 'projects' ? 'projects' : 'list'; renderView(); return; }
+  const sb = e.target.closest('.sbtn[data-sect]'); if (sb){ view = sb.dataset.sect === 'salesplan' ? 'salesplan' : sb.dataset.sect === 'an' ? 'dash' : sb.dataset.sect === 'tasks' ? 'alltasks' : sb.dataset.sect === 'projects' ? 'projects' : 'list'; renderView(); return; }
   const go = e.target.closest('[data-go], #importOpen'); if (go){ $('#importBox').hidden = false; $('#importText').focus(); return; }
   if (e.target.id === 'importClose'){ $('#importBox').hidden = true; return; }
   const chip = e.target.closest('[data-chip]'); if (chip){ filt.status = chip.dataset.chip; listLimit = 200; renderList(); return; }
@@ -2356,6 +2359,7 @@ function dashRefresh(){
     if (!(ae && ($('#v-projects').contains(ae) || $('#v-ptasks').contains(ae) || $('#v-atasks').contains(ae) || $('#v-alltasks').contains(ae) || $('#v-tasks').contains(ae)) && (ae.tagName === 'SELECT' || (ae.tagName === 'INPUT' && ae.type !== 'checkbox')))) renderProjectsView();
     return;
   }
+  if (view === 'salesplan'){ renderSalesPlan(); return; }
   if (view !== 'dash' || editing) return;
   renderDash();
 }
@@ -3582,6 +3586,41 @@ function makeDb(){
   };
 }
 
+
+let salesMonth = new Date().getFullYear() === YEAR ? new Date().getMonth() : 11;
+let salesGoals = {}, salesGoalsLoaded = false, salesChart = false;
+function salesActual(month){
+ return projList().map(project=>({project,amount:Number((project.pay || [])[month]) || 0})).filter(row=>row.amount>0);
+}
+function renderSalesPlan(){
+ const el=$('#v-salesplan');
+ if(!db || !dashLoaded.proj || !salesGoalsLoaded){el.innerHTML='<div class="empty-state">Загружаем план продаж…</div>';return;}
+ const rows=salesActual(salesMonth), fact=rows.reduce((sum,row)=>sum+row.amount,0);
+ const goal=salesGoals[salesMonth] ?? null, ratio=goal>0?fact/goal:null;
+ const options=MON_FULL.map((m,i)=>`<option value="${i}" ${salesMonth===i?'selected':''}>${m} ${YEAR}</option>`).join('');
+ const max=Math.max(1,...MON_FULL.flatMap((_,i)=>[salesGoals[i]||0,salesActual(i).reduce((n,row)=>n+row.amount,0)]));
+ const graph=salesChart?`<section class="sales-box"><h2>План и факт за ${YEAR} год</h2><div class="sales-bars">${MON_FULL.map((m,i)=>{
+ const v=salesActual(i).reduce((n,row)=>n+row.amount,0),g=salesGoals[i]||0;
+ return `<div class="sales-bar-col"><div class="sales-bar-pair"><span style="height:${g/max*100}%" title="План: ${rub(g)}"></span><span style="height:${v/max*100}%" title="Факт: ${rub(v)}"></span></div><small>${m.slice(0,3)}</small></div>`;
+ }).join('')}</div><p>Светлый — план · серый — факт</p></section>`:'';
+ el.innerHTML=`<div class="sales-plan"><header class="sales-heading"><div><h1>План продаж</h1><p>${MON_FULL[salesMonth]} ${YEAR} · Оплаты по проектам</p></div><div class="sales-actions"><button class="btn" data-sales-chart>${salesChart?'Скрыть график':'График план–факт'}</button><select aria-label="Месяц плана" data-sales-month>${options}</select><button class="btn" data-sales-goal>Изменить цель</button></div></header>
+ <div class="sales-metrics"><div><strong>${goal==null?'—':rub(goal)}</strong><span>Цель</span></div><div><strong>${rub(fact)}</strong><span>Факт</span></div><div><strong>${ratio==null?'—':Math.round(ratio*100)+'%'}</strong><span>Выполнение</span></div><div><strong>${goal==null?'—':rub(Math.max(0,goal-fact))}</strong><span>Осталось</span></div><div class="sales-progress"><span style="width:${ratio==null?0:Math.min(100,ratio*100)}%"></span></div></div>
+ ${graph}<section class="sales-box"><h2>Что вошло в факт</h2><div class="scroll"><table><thead><tr><th>Проект</th><th>Месяц оплаты</th><th>Сумма</th><th>Статус проекта</th></tr></thead><tbody>${rows.map(({project:p,amount})=>`<tr><td>${esc(p.name||'Без названия')}</td><td>${MON_FULL[salesMonth]} ${YEAR}</td><td>${rub(amount)}</td><td>${p.status==='gone'?'Ушел':p.status==='trial'?'Тест-драйв':'В работе'}</td></tr>`).join('')||'<tr><td colspan="4">За этот месяц пока нет оплат по проектам</td></tr>'}</tbody></table></div></section></div>`;
+}
+document.addEventListener('change',e=>{if(e.target.matches('[data-sales-month]')){salesMonth=Number(e.target.value);renderSalesPlan();}});
+document.addEventListener('click',async e=>{
+ if(e.target.closest('[data-sales-chart]')){salesChart=!salesChart;renderSalesPlan();return;}
+ if(!e.target.closest('[data-sales-goal]'))return;
+ const input=prompt('Цель на '+MON_FULL[salesMonth]+' '+YEAR+', ₽',salesGoals[salesMonth] ?? '');
+ if(input===null)return;
+ const amount=parseNum(input);
+ if(amount===undefined || amount===null || amount<0){toast('Введите сумму цели',true);return;}
+ const month=salesMonth;
+ try {await db.doc('dash/salesplan-'+YEAR+'-'+month).set({goal:amount});}
+ catch(error){toast('Не удалось сохранить цель',true);return;}
+ salesGoals[month]=amount;renderSalesPlan();toast('Цель сохранена');
+});
+
 /* ---------- boot ---------- */
 renderAll();
 $('#loginForm').addEventListener('submit', async e => {
@@ -3597,6 +3636,7 @@ $('#logoutBtn').addEventListener('click', async () => { await sb.auth.signOut();
   const {data: {session}} = await sb.auth.getSession();
   if (!session){ $('#login').hidden = false; $('#lgEmail').focus(); return; }
   db = makeDb();
+  db.collection('dash').onSnapshot(s => {const goals={};s.docs.forEach(d=>{if(d.id.startsWith('salesplan-'+YEAR+'-'))goals[Number(d.id.split('-')[2])]=d.data().goal;});salesGoals=goals;salesGoalsLoaded=true;if(view==='salesplan')renderSalesPlan();},()=>{salesGoalsLoaded=true;if(view==='salesplan')renderSalesPlan();});
   db.doc('dash/y' + YEAR).onSnapshot(s => { fin = s.exists ? (s.data().months || null) : null; dashLoaded.fin = true; dashRefresh(); }, () => {});
   db.doc('dash/settings').onSnapshot(s => { appSettings = s.exists ? (s.data() || {}) : {}; applyDriveLink(); }, () => {});
   db.doc('dash/tasks').onSnapshot(s => { const d = s.exists ? (s.data() || {}) : {}; generalTasks = d.tasks || []; agencyTasks = d.agency || []; tdTasks = d.td || []; crmTasks = d.crm || []; dashRefresh(); }, () => {});
