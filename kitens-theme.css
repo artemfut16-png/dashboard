@@ -44,3 +44,14 @@ input:not([type=checkbox]),textarea,select,.finance-cell-input{background:#fff;c
 .tl,.tl-in,.tl-track,.tl-col,.tl-head{background:#fff;color:#293c30;border-color:#dce5db}
 :focus-visible{outline-color:#78ad62}
 @media(max-width:860px){.content{padding:22px 16px 40px}.side{background:#314740!important}.sales-heading h1{font-size:32px}}
+
+:root:root:root{--chart-profit:#65876c}
+.profit-point::after{background:#65876c}
+.tboard > .rlist{background:#fff!important;color:#27342d;border:1px solid #d9e2d9!important;border-radius:12px!important;padding:18px 22px!important}
+.tboard .rlist li[data-tid]{border-bottom:1px solid #e9eee8;color:#27342d}
+.tboard .rlist li[data-tid] .rt,.tboard .rlist li[data-tid] .rbody{color:#27342d!important}
+.pc-month-stats{background:#f4f8f2!important;border-color:#dce6d9!important;color:#53665a!important}
+.pc-month-stats span:first-child{color:#65776a!important}
+.pc-month-stats b{color:#26392e!important}
+.filters .searchbox input[type=search]{background:#fff!important;color:#25342b!important;border-color:#d6dfd5!important}
+.crm-summary{color:#f3f7f0}
