@@ -55,3 +55,19 @@ input:not([type=checkbox]),textarea,select,.finance-cell-input{background:#fff;c
 .pc-month-stats b{color:#26392e!important}
 .filters .searchbox input[type=search]{background:#fff!important;color:#25342b!important;border-color:#d6dfd5!important}
 .crm-summary{color:#f3f7f0}
+
+/* Светлые поля, меню и вспомогательные элементы */
+body,button,input,select,textarea{font-family:Manrope,Arial,sans-serif}
+select{color-scheme:light}
+select option{background:#fff;color:#26372d}
+.fields select,.fields input,.filters select,.filters input,.taskadd input,.addp input,.maxrow input,.ptop input,.finance-input,.monthly-finance .finance-cell-input{background:#fff!important;color:#26372d!important;border-color:#d4ded4!important}
+input::placeholder,textarea::placeholder{color:#89978d}
+.tabs,.gcal,#gcal.gcal,.dash-dropdown,.profit-tooltip,.metric-month-tooltip,.tip,.tl-slot,.tl-bar,.pp-chip,.costs>div{background:#f8fbf6!important;color:#304137!important;border-color:#dce6da!important}
+.dash-dropdown button,.dash-dropdown [role=option]{color:#304137}
+.dash-dropdown button:hover,.dash-dropdown [role=option]:hover,.monthly-finance .finance-edit:hover{background:#eaf4e4!important}
+.lc-task,.lc-task.over,.lc-task.today,.tdate,.rs .mc,.rlist li.key .rs .mc{background:#eaf3e5!important;color:#405b46!important;border-color:#d6e5d2!important}
+.rlist li.key{background:#f5faf2!important;border-color:#d6e5d2!important}
+.lcard:hover{background:#f9fcf7!important;border-color:#bcd5b8!important}
+.tl-slot b,.tl-slot span{color:#314738}
+.mobile-menu-toggle{background:#fff!important;color:#304137!important;border-color:#d4ded4!important}
+#login{background:transparent}#login form{background:#fff!important;color:#26372d!important;border-color:#d4ded4!important}
