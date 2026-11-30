@@ -1180,6 +1180,20 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
  .sales-actions{width:100%}
  .sales-actions .btn,.sales-actions select{width:auto;flex:1 1 145px}
 }
+</style><style id="task-views-theme">
+.tv-panel{background:#f5f7f0;color:#293a31;border:1px solid #dce5d9;border-radius:15px;padding:20px;box-shadow:0 4px 16px #273d2e12}
+.tv-panel h2{font-size:18px;font-weight:600;margin:0 0 10px}.tv-panel h3{font-size:15px;margin:0 0 8px}
+.tv-toolbar,.tv-cal-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px;background:#fbfcf9;border-bottom:1px solid #d7e2d7}
+.tv-segment{display:inline-flex;gap:2px;padding:4px;background:#e5ebe4;border-radius:15px}
+.tv-segment button,.tv-cal-nav button{border:0;border-radius:12px;padding:8px 12px;background:transparent;color:#34473d;font:500 13px Onest,Arial,sans-serif;cursor:pointer}
+.tv-segment button[aria-pressed=true]{background:#293d31;color:#fff}.tv-segment button:hover:not([aria-pressed=true]){background:#d9e5d9}
+.tv-search input,.tv-filter select{height:38px;border:1px solid #d2ded2;border-radius:15px;padding:0 12px;color:#31453a;background:#fff;font:14px Onest,Arial,sans-serif}.tv-search{flex:1 1 160px}.tv-search input{width:min(100%,280px)}.tv-filter{margin-left:auto}
+.tv-table-scroll{overflow-x:auto}.tv-table{width:100%;min-width:700px;border-collapse:collapse;text-align:left}.tv-table th{background:#eaf0e8;color:#63766b;font-size:13px;font-weight:600}.tv-table th,.tv-table td{padding:14px 12px;border-bottom:1px solid #e0e9df;vertical-align:top}.tv-table td{font-size:14px}.tv-table tr:last-child td{border-bottom:0}
+.tv-card-top{display:flex;align-items:flex-start;gap:9px;min-width:0}.tv-card-top input{flex:none;margin-top:3px;accent-color:#3b5944}.tv-title{padding:0;border:0;background:none;text-align:left;color:#30463a;font:600 14px/1.45 Onest,Arial,sans-serif;cursor:pointer;overflow-wrap:anywhere}.tv-title:hover{text-decoration:underline;text-underline-offset:3px}.tv-title:focus-visible,.tv-segment button:focus-visible{outline:2px solid #83af78;outline-offset:2px}
+.tv-empty{padding:16px 8px;color:#77877b;font-size:13px}.tv-matrix{padding-top:18px}.tv-unassigned{margin-bottom:20px}.tv-matrix-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tv-quadrant{min-height:120px;padding:14px;border:1px solid #dce5d7;border-radius:15px;background:#eaf1e4}.tv-q-do{background:#fbefdf}.tv-q-plan{background:#e9f2e1}.tv-q-delegate{background:#e3eef2}.tv-q-later{background:#edf2ec}.tv-quadrant-head small{color:#697b70}.tv-quadrant h3 span,.tv-unassigned h3 span{font-size:12px;padding:2px 7px;border-radius:15px;background:#e3ebe1}
+.tv-card{background:#fff;border:1px solid #d8e3d6;border-radius:15px;padding:11px 12px;margin-top:8px}.tv-meta{font-size:12px;color:#728477;padding:5px 0}.tv-square-label{display:flex;align-items:center;gap:7px;color:#728477;font-size:12px}.tv-square-label select{min-width:0;max-width:100%;border:1px solid #d5e2d3;border-radius:10px;padding:4px;background:#fff;color:#40574a;font:12px Onest,Arial,sans-serif}
+.tv-cal-toolbar{justify-content:space-between;background:transparent;padding:12px 0;border:0}.tv-cal-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tv-cal-nav button{border:1px solid #d2dfd0;background:#fff;padding:6px 10px}.tv-calendar{display:grid;grid-template-columns:repeat(var(--tv-cols),minmax(130px,1fr));overflow:auto;border-top:1px solid #dce5d9;border-left:1px solid #dce5d9}.tv-calendar.month{grid-template-columns:repeat(7,minmax(130px,1fr))}.tv-day{min-height:120px;padding:8px;border-right:1px solid #dce5d9;border-bottom:1px solid #dce5d9;min-width:0;background:#f9fbf7}.tv-day.today{background:#eaf4e5}.tv-day-head{font-size:13px;color:#536b5a}.tv-day .tv-card{padding:8px}.tv-cal-note{font-size:12px;color:#75877a;margin:12px 0 0}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:640px){.tv-panel{padding:14px}.tv-toolbar{align-items:stretch}.tv-search{order:3;flex:1 1 100%}.tv-search input{width:100%}.tv-filter{margin-left:auto}.tv-matrix-grid{grid-template-columns:1fr}.tv-calendar,.tv-calendar.month{overflow-x:auto;grid-template-columns:repeat(var(--tv-cols),minmax(155px,1fr))}.tv-title{font-size:14px}}
 </style></head>
 <body>
 <div id="login" hidden>
@@ -2662,6 +2676,52 @@ function renderCrmBoard(){
 }
 let unifiedFilter = 'all';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-unified-filter]');if(b){unifiedFilter=b.dataset.unifiedFilter;renderProjectsView();}});
+let taskViewMode = 'list', taskStatusFilter = 'open', taskSearch = '', taskCalendarMode = 'week', taskCalendarDate = new Date();
+const taskSquares = [ ['do','Сделать сейчас','Важно · Срочно'], ['plan','Запланировать','Важно · Не срочно'], ['delegate','Передать','Не важно · Срочно'], ['later','Отложить','Не важно · Не срочно'] ];
+function taskDateKey(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function taskCalendarRange(date, mode){
+ const start=new Date(date.getFullYear(),date.getMonth(),date.getDate()), end=new Date(start);
+ if(mode==='week'){start.setDate(start.getDate()-((start.getDay()+6)%7));end.setTime(start.getTime());end.setDate(end.getDate()+6);}
+ if(mode==='month'){start.setDate(1);end.setMonth(end.getMonth()+1,0);}
+ return [start,end];
+}
+function taskViewCard(it){
+ const t=it.t, opts=taskSquares.map(([id,label])=>`<option value="${id}" ${t.matrixQuadrant===id?'selected':''}>${label}</option>`).join('');
+ return `<div class="tv-card"><div class="tv-card-top"><input type="checkbox" data-ptask="${esc(t.id)}" data-pid="${esc(it.pid)}" ${t.done?'checked':''} aria-label="Выполнено"><button class="tv-title" type="button" data-tv-open="${esc(t.id)}" data-pid="${esc(it.pid)}">${esc(t.text)}</button></div><div class="tv-meta">${esc(it.name)}${t.due?' · '+esc(dayTitle(t.due)):''}</div><label class="tv-square-label">Квадрат <select data-tv-square="${esc(t.id)}" data-pid="${esc(it.pid)}" aria-label="Квадрат задачи"><option value="">Без квадрата</option>${opts}</select></label></div>`;
+}
+function taskListHTML(items){
+ if(!items.length) return '<div class="tv-empty">Задач по выбранным условиям нет</div>';
+ return `<div class="tv-table-scroll"><table class="tv-table"><thead><tr><th>Задача</th><th>Срок</th><th>Проект / клиент</th><th>Приоритет</th><th>Статус</th></tr></thead><tbody>${items.map(it=>{const t=it.t;return `<tr><td><div class="tv-card-top"><input type="checkbox" data-ptask="${esc(t.id)}" data-pid="${esc(it.pid)}" ${t.done?'checked':''} aria-label="Выполнено"><button type="button" class="tv-title" data-tv-open="${esc(t.id)}" data-pid="${esc(it.pid)}">${esc(t.text)}</button></div></td><td>${t.due?esc(dayTitle(t.due)):'Без срока'}</td><td>${esc(it.name)}</td><td>${t.matrixQuadrant?esc(taskSquares.find(x=>x[0]===t.matrixQuadrant)?.[1]||'Обычный'):'Обычный'}</td><td>${t.done?'Выполнена':'Открыта'}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+function taskMatrixHTML(items){
+ const unassigned=items.filter(it=>!taskSquares.some(s=>s[0]===it.t.matrixQuadrant));
+ return `<div class="tv-matrix"><div class="tv-unassigned"><h3>Без квадрата <span>${unassigned.length}</span></h3>${unassigned.map(taskViewCard).join('')||'<p class="tv-empty">Нет задач без квадрата</p>'}</div><div class="tv-matrix-grid">${taskSquares.map(([id,label,sub])=>{let rows=items.filter(it=>it.t.matrixQuadrant===id);return `<section class="tv-quadrant tv-q-${id}"><div class="tv-quadrant-head"><small>${sub}</small><h3>${label} <span>${rows.length}</span></h3></div>${rows.map(taskViewCard).join('')}</section>`}).join('')}</div></div>`;
+}
+function taskCalendarHTML(items){
+ const [start,end]=taskCalendarRange(taskCalendarDate,taskCalendarMode), days=[];
+ for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1)) days.push(new Date(d));
+ const fmt=d=>d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'}), title=taskCalendarMode==='month'?start.toLocaleDateString('ru-RU',{month:'long',year:'numeric'}):fmt(start)+(taskCalendarMode==='week'?' – '+fmt(end):'');
+ return `<div class="tv-cal-toolbar"><div class="tv-cal-nav"><button type="button" data-tv-date="prev" aria-label="Предыдущий период">‹</button><strong>${esc(title)}</strong><button type="button" data-tv-date="next" aria-label="Следующий период">›</button><button type="button" data-tv-date="today">Сегодня</button></div><div class="tv-segment">${[['day','День'],['week','Неделя'],['month','Месяц']].map(([id,label])=>`<button type="button" data-tv-period="${id}" aria-pressed="${taskCalendarMode===id}">${label}</button>`).join('')}</div></div><div class="tv-calendar ${taskCalendarMode==='month'?'month':''}" style="--tv-cols:${taskCalendarMode==='day'?1:7}">${days.map(d=>{let key=taskDateKey(d), rows=items.filter(it=>it.t.due===key);return `<div class="tv-day${key===todayISO()?' today':''}"><div class="tv-day-head">${esc(d.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'}))}</div>${rows.map(taskViewCard).join('')}</div>`}).join('')}</div><p class="tv-cal-note">Задачи без срока доступны в списке и матрице</p>`;
+}
+function unifiedTaskBoard(items,chips){
+ const query=taskSearch.trim().toLocaleLowerCase('ru');
+ const shown=items.filter(it=>(taskStatusFilter==='all'||(taskStatusFilter==='done'?it.t.done:!it.t.done)) && (!query || [it.t.text,it.name].some(v=>String(v||'').toLocaleLowerCase('ru').includes(query)))).sort((a,b)=>String(a.t.due||'9999').localeCompare(String(b.t.due||'9999'))||ordOf(a.t)-ordOf(b.t));
+ const title=taskViewMode==='matrix'?'Матрица Эйзенхауэра':taskViewMode==='calendar'?'Календарь задач':'Задачи';
+ const content=taskViewMode==='matrix'?taskMatrixHTML(shown):taskViewMode==='calendar'?taskCalendarHTML(shown):taskListHTML(shown);
+ return `<div class="pfilter">${chips}</div><section class="tv-panel"><h2>${title}</h2><div class="tv-toolbar"><div class="tv-segment" role="group" aria-label="Вид задач">${[['list','Список'],['matrix','Матрица'],['calendar','Календарь']].map(([id,label])=>`<button type="button" data-tv-mode="${id}" aria-pressed="${taskViewMode===id}">${label}</button>`).join('')}</div><label class="tv-search"><span class="sr-only">Поиск задач</span><input type="search" data-tv-search placeholder="Поиск задач" value="${esc(taskSearch)}"></label><label class="tv-filter"><span class="sr-only">Статус задач</span><select data-tv-status aria-label="Статус задач"><option value="open" ${taskStatusFilter==='open'?'selected':''}>Активные</option><option value="all" ${taskStatusFilter==='all'?'selected':''}>Все задачи</option><option value="done" ${taskStatusFilter==='done'?'selected':''}>Выполненные</option></select></label></div>${content}</section>`;
+}
+document.addEventListener('click', e=>{
+ const mode=e.target.closest('[data-tv-mode]');if(mode){taskViewMode=mode.dataset.tvMode;renderProjectsView();return;}
+ const open=e.target.closest('[data-tv-open]');if(open){openTask(open.dataset.pid,open.dataset.tvOpen);return;}
+ const period=e.target.closest('[data-tv-period]');if(period){taskCalendarMode=period.dataset.tvPeriod;renderProjectsView();return;}
+ const nav=e.target.closest('[data-tv-date]');if(nav){const action=nav.dataset.tvDate;if(action==='today')taskCalendarDate=new Date();else {let n=action==='next'?1:-1;if(taskCalendarMode==='month'){let d=new Date(taskCalendarDate);d.setDate(1);d.setMonth(d.getMonth()+n);taskCalendarDate=d;}else taskCalendarDate=new Date(taskCalendarDate.getFullYear(),taskCalendarDate.getMonth(),taskCalendarDate.getDate()+n*(taskCalendarMode==='week'?7:1));}renderProjectsView();}
+});
+document.addEventListener('change',e=>{
+ if(e.target.matches('[data-tv-search]')){taskSearch=e.target.value;renderProjectsView();}
+ if(e.target.matches('[data-tv-status]')){taskStatusFilter=e.target.value;renderProjectsView();}
+ if(e.target.matches('[data-tv-square]')){patchTask(e.target.dataset.pid,e.target.dataset.tvSquare,{matrixQuadrant:e.target.value});renderProjectsView();}
+});
+
 function renderProjectsView(){
   const el = $('#v-ptasks'), elP = $('#v-projects');
   if (!db){ el.innerHTML = '<div class="empty-state"><strong>База недоступна</strong>Обновите страницу и войдите заново.</div>'; elP.innerHTML = el.innerHTML; return; }
@@ -2689,7 +2749,7 @@ function renderProjectsView(){
   const selectedGroup = filterSources.find(x => x.pids.includes(unifiedFilter));
   if (!selectedGroup) unifiedFilter = 'all';
   const icon = pid => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">' + (pid==='all' ? '<path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/>' : pid==='crm' ? '<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6M18 15a5 5 0 0 1 3 4v2"/>' : '<rect x="3" y="6" width="18" height="15" rx="2"/><path d="M8 6V3h8v3M3 12h18"/>') + '</svg>';
-  $('#v-alltasks').innerHTML = boardHTML({every: unified, sortByDate: true, pass: it => unifiedFilter==='all' || (unifiedFilter==='crm'?((isLead(it.pid)&&leads.get(it.pid).status!=='td')||it.pid===CRMG):(filterSources.find(x => x.pids.includes(unifiedFilter))?.pids.includes(it.pid) || false)), chips:filterSources.map(x=>`<button class="fchip" data-unified-filter="${esc(x.pid)}" aria-pressed="${x.pids.includes(unifiedFilter)}">${icon(x.pid)}${esc(x.name)}</button>`).join('')});
+  $('#v-alltasks').innerHTML = unifiedTaskBoard(unified.filter(it => unifiedFilter==='all' || (unifiedFilter==='crm'?((isLead(it.pid)&&leads.get(it.pid).status!=='td')||it.pid===CRMG):(filterSources.find(x => x.pids.includes(unifiedFilter))?.pids.includes(it.pid) || false))), filterSources.map(x=>`<button class="fchip" data-unified-filter="${esc(x.pid)}" aria-pressed="${x.pids.includes(unifiedFilter)}">${icon(x.pid)}${esc(x.name)}</button>`).join(''));
   $('#v-atasks').innerHTML = boardHTML({every: allT.filter(it => it.pid === AG), pass: () => true, srcLabel: 'К чему относится', options: '', chips: ''});
   el.innerHTML = boardHTML({
     every, pass: it => pFilter === 'all' || it.pid === pFilter, srcLabel: 'К чему относится',
