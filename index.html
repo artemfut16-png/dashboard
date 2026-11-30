@@ -2932,8 +2932,8 @@ function payPlanHTML(srcs){
   </section>`;
 }
 function rerenderPay(){
-  const el = view === 'dash' && document.querySelector('#v-dash .payplan');
-  if (el){ const sl = el.querySelector('.tl')?.scrollLeft || 0; el.outerHTML = payPlanHTML(sources()); const tl = document.querySelector('#v-dash .payplan .tl'); if (tl) tl.scrollLeft = sl; }
+  const el = view === 'salesplan' && document.querySelector('#v-salesplan .payplan');
+  if (el){ const sl = el.querySelector('.tl')?.scrollLeft || 0; el.outerHTML = payPlanHTML(sources()); const tl = document.querySelector('#v-salesplan .payplan .tl'); if (tl) tl.scrollLeft = sl; }
   else dashRefresh();
   if (paySel && !$('#pdrawer').hidden) renderPayEditor();
 }
@@ -3040,7 +3040,7 @@ document.addEventListener('change', e => {
   write(p.id, () => db.doc('projects/' + p.id).update({payDate})).then(() => toast(payDate ? 'Дата оплаты сохранена' : 'Дата оплаты убрана'));
 });
 document.addEventListener('click', e => {
-  if (view !== 'dash' && !inProj()) return;
+  if (view !== 'dash' && view !== 'salesplan' && !inProj()) return;
   const ask = e.target.closest('[data-paid]');
   if (ask){ payAsk = ask.dataset.paid; rerenderPay(); return; }
   if (e.target.closest('[data-paid-no]')){ payAsk = null; rerenderPay(); return; }
@@ -3801,7 +3801,7 @@ function renderSalesPlan(){
  }).join('')}</div><p>Светлый — план · серый — факт</p></section>`:'';
  el.innerHTML=`<div class="sales-plan"><header class="sales-heading"><div><h1>План продаж</h1><p>${MON_FULL[salesMonth]} ${YEAR} · Оплаты по проектам</p></div><div class="sales-actions"><button class="btn" data-sales-chart>${salesChart?'Скрыть график':'График план–факт'}</button><select aria-label="Месяц плана" data-sales-month>${options}</select><button class="btn" data-sales-goal>Изменить цель</button></div></header>
  <div class="sales-metrics"><div><strong>${goal==null?'—':rub(goal)}</strong><span>Цель</span></div><div><strong>${rub(fact)}</strong><span>Факт</span></div><div><strong>${ratio==null?'—':Math.round(ratio*100)+'%'}</strong><span>Выполнение</span></div><div><strong>${goal==null?'—':rub(Math.max(0,goal-fact))}</strong><span>Осталось</span></div><div class="sales-progress"><span style="width:${ratio==null?0:Math.min(100,ratio*100)}%"></span></div></div>
- ${graph}<section class="sales-box"><h2>Что вошло в факт</h2><div class="scroll"><table><thead><tr><th>Проект</th><th>Месяц оплаты</th><th>Сумма</th><th>Статус проекта</th></tr></thead><tbody>${rows.map(({project:p,amount})=>`<tr><td>${esc(p.name||'Без названия')}</td><td>${MON_FULL[salesMonth]} ${YEAR}</td><td>${rub(amount)}</td><td>${p.status==='gone'?'Ушел':p.status==='trial'?'Тест-драйв':'В работе'}</td></tr>`).join('')||'<tr><td colspan="4">За этот месяц пока нет оплат по проектам</td></tr>'}</tbody></table></div></section></div>`;
+ <section class="card combined-payments" id="sales-payment-plan">${payPlanHTML(sources())}</section>${graph}<section class="sales-box"><h2>Что вошло в факт</h2><div class="scroll"><table><thead><tr><th>Проект</th><th>Месяц оплаты</th><th>Сумма</th><th>Статус проекта</th></tr></thead><tbody>${rows.map(({project:p,amount})=>`<tr><td>${esc(p.name||'Без названия')}</td><td>${MON_FULL[salesMonth]} ${YEAR}</td><td>${rub(amount)}</td><td>${p.status==='gone'?'Ушел':p.status==='trial'?'Тест-драйв':'В работе'}</td></tr>`).join('')||'<tr><td colspan="4">За этот месяц пока нет оплат по проектам</td></tr>'}</tbody></table></div></section></div>`;
 }
 document.addEventListener('change',e=>{if(e.target.matches('[data-sales-month]')){salesMonth=Number(e.target.value);renderSalesPlan();}});
 document.addEventListener('click',async e=>{
@@ -3857,5 +3857,5 @@ $('#logoutBtn').addEventListener('click', async () => { await sb.auth.signOut();
 </html>
 
 <script src="dashboard-crm.js?v=3" defer></script>
-<script src="dashboard-overview.js?v=37" defer></script>
+<script src="dashboard-overview.js?v=38" defer></script>
 <script src="dashboard-dropdowns.js?v=1" defer></script>
