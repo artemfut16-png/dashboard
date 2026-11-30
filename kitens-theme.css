@@ -84,3 +84,31 @@ input::placeholder,textarea::placeholder{color:#89978d}
 input.rc{border-radius:4px!important}
 
 .rc:checked::after{content:"";width:7px;height:12px;border:solid #314a36;border-width:0 2px 2px 0;border-radius:0;background:transparent;transform:rotate(45deg) translate(-1px,-1px)}
+
+/* Границы и состояния элементов форм */
+.tfields select,.tfields input:not([type=hidden]):not([type=checkbox]),.tfields textarea,
+.fields select,.fields input:not([type=hidden]):not([type=checkbox]),.fields textarea,
+.crm-dialog select,.crm-dialog input,.crm-dialog textarea,
+.pt-datebtn {
+ box-sizing:border-box;
+ border:1px solid #cbd9ce!important;
+ background:#fff!important;
+ color:#293d31!important;
+ border-radius:15px!important;
+}
+.tfields select:hover,.tfields input:hover,.tfields textarea:hover,
+.fields select:hover,.fields input:hover,.fields textarea:hover,.pt-datebtn:hover{
+ border-color:#a7bfa9!important;
+}
+.tfields select:focus-visible,.tfields input:focus-visible,.tfields textarea:focus-visible,
+.fields select:focus-visible,.fields input:focus-visible,.fields textarea:focus-visible,
+.pt-datebtn:focus-visible{
+ outline:2px solid #a0ce8c;
+ outline-offset:2px;
+ border-color:#80ad82!important;
+}
+.sheet .x,.crm-dialog .x{border:1px solid #d3dfd3!important;background:#fff!important;color:#354a3d!important}
+.dash-dropdown-option[aria-selected="true"]{background:#e3f1db!important;color:#293e2e!important}
+#gcal .gc-date{color:#293e31}
+#gcal .gc-date:hover{background:#edf6e9}
+#gcal .gc-date.sel{background:#d8edbc;color:#243c29}
