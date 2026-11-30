@@ -115,7 +115,7 @@ function channelReportHTML(raw){
   return `${row.group?'<tr class="finance-divider"><td colspan="4"></td></tr>':''}<tr><td style="width:auto">${esc(label)}</td>${cells}</tr>`;
  }).join('');
  const options=MON_FULL.map((name,i)=>`<option value="${i}" ${i===financeMonth?'selected':''}>${name} ${YEAR}</option>`).join('');
- return `<section class="card monthly-finance"><div class="card-h"><h2>Показатели за ${MON_FULL[financeMonth].toLowerCase()}</h2><div class="finance-controls"><div class="month-switch"><select data-finance-month aria-label="Месяц">${options}</select></div></div></div><div class="scroll"><table class="dt finance-table channel-table" style="min-width:580px"><colgroup><col style="width:40%"><col span="3" style="width:20%"></colgroup><thead><tr><th aria-label="Название показателя"></th>${reportChannels.map(([,label])=>`<th>${label}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div></section>`;
+ return `<section class="card monthly-finance"><div class="card-h"><h2>Воронка продаж</h2><div class="finance-controls"><div class="month-switch"><select data-finance-month aria-label="Месяц">${options}</select></div></div></div><div class="scroll"><table class="dt finance-table channel-table" style="min-width:580px"><colgroup><col style="width:40%"><col span="3" style="width:20%"></colgroup><thead><tr><th aria-label="Название показателя"></th>${reportChannels.map(([,label])=>`<th>${label}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div></section>`;
 }
 function monthlyFinanceHTML(){
  if(channelPreview)return channelReportHTML(months());
@@ -133,7 +133,7 @@ function monthlyFinanceHTML(){
   if(row.id==='churn' && value!=null)value=Math.abs(value);
   return `${row.group?'<tr class="finance-divider" aria-hidden="true"><td colspan="2"></td></tr>':''}<tr class="${row.total?'tot':''}"><td><div class="finance-row-label"><span class="finance-edit" data-report-name="${esc(row.id)}" data-value="${esc(label)}" tabindex="0" title="Изменить название">${esc(label)}</span><button type="button" class="finance-remove" data-report-remove="${esc(row.id)}" aria-label="Удалить пункт ${esc(label)}">×</button></div></td><td class="${computed ? 'finance-calculated' : 'finance-edit finance-amount'}" ${computed ? 'title="Рассчитывается автоматически"' : `data-report-value="${esc(row.id)}" data-value="${value==null?'':esc(String(value))}" tabindex="0" title="Изменить значение"`}>${esc(financeDisplay(row,value))}</td></tr>`;
  }).join('');
- return `<section class="card monthly-finance"><div class="card-h"><h2>Показатели за ${MON_FULL[financeMonth].toLowerCase()}</h2><div class="finance-controls"><div class="month-switch"><select data-finance-month aria-label="Месяц">${MON_FULL.map((name,i)=>`<option value="${i}"${i===financeMonth?' selected':''}>${name} ${YEAR}</option>`).join('')}</select></div></div></div><div class="scroll"><table class="dt finance-table"><thead><tr><th>Показатель</th><th>Значение</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+ return `<section class="card monthly-finance"><div class="card-h"><h2>Воронка продаж</h2><div class="finance-controls"><div class="month-switch"><select data-finance-month aria-label="Месяц">${MON_FULL.map((name,i)=>`<option value="${i}"${i===financeMonth?' selected':''}>${name} ${YEAR}</option>`).join('')}</select></div></div></div><div class="scroll"><table class="dt finance-table"><thead><tr><th>Показатель</th><th>Значение</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 function saveFinanceChanges(change){
  const next=JSON.parse(JSON.stringify(months()));
@@ -196,6 +196,22 @@ function projectRegister(){
  const nowMonth = new Date().getFullYear() === YEAR ? new Date().getMonth() : 11;
  return `<div class="project-register"><div class="scroll">${projTable(projectsList, projectsList.map(projStats), nowMonth)}</div></div>`;
 }
+function overviewRevenue(month,index){
+ if(!channelPreview)return financeCalculated(month || {}).totalRevenue;
+ const read=(channel,id)=>{const saved=localStorage.getItem(previewKey(channel,id,index));return saved===null?null:JSON.parse(saved);};
+ const values=reportChannels.flatMap(([channel])=>[read(channel,'trialRevenue'),read(channel,'newRevenue')]);
+ const shared=localStorage.getItem(previewKey('shared','baseRevenue',index)), baseSaved=localStorage.getItem(previewKey('base','baseRevenue',index));
+ const base=shared!==null?JSON.parse(shared):baseSaved!==null?JSON.parse(baseSaved):(month?.manualFinance?.baseRevenue ?? null);
+ values.push(base);
+ return values.some(value=>value!=null)?values.reduce((sum,value)=>sum+(Number(value)||0),0):null;
+}
+function revenueChartHTML(){
+ const raw=months(), points=MON_FULL.map((name,i)=>({name,i,value:overviewRevenue(raw[i]||{},i)})).filter(p=>p.value!=null);
+ if(!points.length)return '<p class="home-empty">Пока нет данных о выручке</p>';
+ const min=Math.min(0,...points.map(p=>p.value)),max=Math.max(1,...points.map(p=>p.value)),y=v=>86-(v-min)/(max-min)*68;
+ const xy=points.map(p=>[4+p.i*8.35,y(p.value)]);
+ return `<div class="home-revenue-plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${smoothPath(xy)}" fill="none" stroke="#77a772" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>${points.map(p=>`<button type="button" class="home-revenue-point" style="left:${4+p.i*8.35}%;top:${y(p.value)}%" aria-label="${esc(p.name)}: ${esc(rub(p.value))}"><span>${esc(p.name)}: ${esc(rub(p.value))}</span></button>`).join('')}</div><div class="home-revenue-months">${MON.map(name=>`<span>${esc(name)}</span>`).join('')}</div>`;
+}
 function renderOverview(){
  const el=document.getElementById('v-dash');
  if(!db||!dashLoaded.fin||!dashLoaded.proj||!leadsLoaded){el.innerHTML='<div class="empty-state">Загружаем обзор…</div>';return;}
@@ -218,8 +234,9 @@ function renderOverview(){
  <div><strong>${planned}</strong><span>Задач запланировано</span></div><div><strong>${completed}</strong><span>Задач завершено</span></div><div><strong>${active}</strong><span>Проектов в работе</span></div><div><strong>${trials}</strong><span>Тест-драйвов в работе</span></div></div></section>
  
  
+ ${monthlyFinanceHTML()}<section class="home-card home-revenue"><h2>Доход по месяцам ${YEAR}</h2>${revenueChartHTML()}</section>
  </div><aside class="home-side" style="display:grid;gap:18px"><section class="home-card"><div class="home-card-head"><h2>План продаж</h2><button type="button" class="home-link" data-overview-sales>${esc(now.toLocaleDateString('ru-RU',{month:'long',year:'numeric'}))}</button></div><p class="home-plan-amount"><b>${rub(fact)}</b> / ${goal==null?'цель не задана':rub(goal)}</p><div class="home-progress" role="progressbar" aria-label="Выполнение плана продаж" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress)}"><span style="width:${progress}%"></span></div><p class="home-empty">${goal==null?'Укажите цель в плане продаж':'Осталось '+rub(Math.max(0,goal-fact))}</p></section><section class="home-card"><div class="home-card-head"><h2>Ожидаемые оплаты</h2><button type="button" class="home-link" data-overview-payments>График оплат</button></div><div class="home-pay-list">${due.slice(0,5).map(p=>`<div class="home-row"><span><b>${esc(p.name||'Без названия')}</b><small>${esc(dayTitle(p.payDate))}${p.payDate<today?' · Просрочено':''}</small></span><strong>${p.check!=null && p.check!==''?rub(p.check):'Сумма не указана'}</strong></div>`).join('')||'<p class="home-empty">Запланированных оплат нет</p>'}</div></section></aside></div>
- <details class="home-details" id="overview-finance"><summary>Показатели и финансы</summary><section class="card combined-payments">${projectRegister()}</section>${monthlyFinanceHTML()}</details></div>`;
+ </div>`;
  el.querySelector('[data-overview-sales]').onclick=()=>document.querySelector('[data-sect="salesplan"]').click();
  el.querySelector('[data-overview-payments]').onclick=()=>{document.querySelector('[data-sect="salesplan"]').click();document.querySelector('#sales-payment-plan')?.scrollIntoView({behavior:'smooth',block:'start'});};
 }
