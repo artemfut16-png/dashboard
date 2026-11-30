@@ -80,9 +80,12 @@ function channelReportHTML(raw){
   }
   return {channel,values,calculated:financeCalculated(draft)};
  });
+ let previousGroup='';
  const body=rows.filter(row=>!meta.reportHidden?.includes(row.id)).map(row=>{
   const label=meta.reportLabels?.[row.id] || meta.financeLabels?.[row.source] || row.label;
   const baseRows=rows.filter(item=>['renewals','churn','baseRevenue'].includes(item.id));
+  const group=baseRows.includes(row)?'База':['totalExpenses','totalRevenue','netProfit'].includes(row.id)?'Итоги':(row.id==='tax'||row.expense)?'Расходы':'Привлечение клиентов';
+  const heading=group!==previousGroup?`<tr class="funnel-group"><th colspan="3" scope="colgroup">${group}</th></tr>`:'';previousGroup=group;
   const sharedRows=rows.filter(item=>item.id==='tax' || (item.expense && item.id!=='budgetExpense'));
   const sharedValue=item=>{
    const saved=localStorage.getItem(previewKey('shared',item.id));
@@ -104,18 +107,18 @@ function channelReportHTML(raw){
    const editable=baseRows.includes(row) || sharedRows.includes(row);
    const value=editable?sharedValue(row):row.id==='budgetExpense'?budget:row.id==='totalExpenses'?expenses:row.id==='totalRevenue'?revenue:revenue!=null && expenses!=null?revenue-expenses:null;
    const attrs=editable?`class="finance-edit finance-amount" data-preview-channel="shared" data-report-value="${esc(row.id)}" data-value="${esc(String(value??''))}" tabindex="0"`:'class="finance-calculated"';
-   return `${row.group?'<tr class="finance-divider"><td colspan="4"></td></tr>':''}<tr><td>${esc(label)}</td><td colspan="3" ${attrs}>${esc(financeDisplay(row,value))}</td></tr>`;
+   return `${heading}<tr><td>${esc(label)}</td><td colspan="2" ${attrs}>${esc(financeDisplay(row,value))}</td></tr>`;
   }
-  const cells=columns.map(({channel,values,calculated})=>{
+  const cells=columns.filter(({channel})=>channel!=='base').map(({channel,values,calculated})=>{
    const computed=Object.hasOwn(calculated,row.id);
    const value=computed?calculated[row.id]:values[row.id];
    const attributes=computed?'class="finance-calculated"':`class="finance-edit finance-amount" data-preview-channel="${channel}" data-report-value="${esc(row.id)}" data-value="${esc(String(value??''))}" tabindex="0"`;
    return `<td ${attributes}>${esc(financeDisplay(row,row.id==='churn' && value!=null?Math.abs(value):value))}</td>`;
   }).join('');
-  return `${row.group?'<tr class="finance-divider"><td colspan="4"></td></tr>':''}<tr><td style="width:auto">${esc(label)}</td>${cells}</tr>`;
+  return `${heading}<tr><td style="width:auto">${esc(label)}</td>${cells}</tr>`;
  }).join('');
  const options=MON_FULL.map((name,i)=>`<option value="${i}" ${i===financeMonth?'selected':''}>${name} ${YEAR}</option>`).join('');
- return `<section class="card monthly-finance"><div class="card-h"><h2>Воронка продаж</h2><div class="finance-controls"><div class="month-switch"><select data-finance-month aria-label="Месяц">${options}</select></div></div></div><div class="scroll"><table class="dt finance-table channel-table" style="min-width:580px"><colgroup><col style="width:40%"><col span="3" style="width:20%"></colgroup><thead><tr><th aria-label="Название показателя"></th>${reportChannels.map(([,label])=>`<th>${label}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div></section>`;
+ return `<section class="card monthly-finance"><div class="card-h"><h2>Воронка продаж</h2><div class="finance-controls"><div class="month-switch"><select data-finance-month aria-label="Месяц">${options}</select></div></div></div><div class="scroll"><table class="dt finance-table channel-table" style="min-width:580px"><colgroup><col style="width:50%"><col span="2" style="width:25%"></colgroup><thead><tr><th aria-label="Название показателя"></th>${reportChannels.filter(([channel])=>channel!=='base').map(([,label])=>`<th>${label}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div></section>`;
 }
 function monthlyFinanceHTML(){
  if(channelPreview)return channelReportHTML(months());
