@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<script>window.employeePreviewMode = new URLSearchParams(location.search).get("employee-preview") === "1"; if(window.employeePreviewMode) document.documentElement.classList.add("employee-preview");</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -1066,6 +1065,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var
 .side .logout{margin-top:auto}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="employee-workspace.js?v=1"></script>
 
 <script src="./assets/overview.js"></script>
 <link rel="stylesheet" href="dashboard-theme.css?v=42">
@@ -1196,18 +1196,12 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
 .tv-unassigned{max-height:280px;overflow-y:auto;scrollbar-width:thin}.tv-card{background:#fff;border:1px solid #d8e3d6;border-radius:15px;padding:11px 12px;margin-top:8px}.tv-meta{font-size:12px;color:#728477;padding:5px 0}.tv-square-label{display:flex;align-items:center;gap:7px;color:#728477;font-size:12px}.tv-square-label select{min-width:0;max-width:100%;border:1px solid #d5e2d3;border-radius:10px;padding:4px;background:#fff;color:#40574a;font:12px Onest,Arial,sans-serif}
 .tv-cal-toolbar{justify-content:space-between;background:transparent;padding:12px 0;border:0}.tv-cal-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tv-cal-nav button{border:1px solid #d2dfd0;background:#fff;padding:6px 10px}.tv-calendar{display:grid;grid-template-columns:repeat(var(--tv-cols),minmax(130px,1fr));overflow:auto;border-top:1px solid #dce5d9;border-left:1px solid #dce5d9}.tv-calendar.month{grid-template-columns:repeat(7,minmax(130px,1fr))}.tv-day{min-height:120px;max-height:360px;overflow-y:auto;scrollbar-width:thin;padding:8px;border-right:1px solid #dce5d9;border-bottom:1px solid #dce5d9;min-width:0;background:#f9fbf7}.tv-day.today{background:#eaf4e5}.tv-day-head{font-size:13px;color:#536b5a}.tv-day .tv-card{padding:8px}.tv-day .tv-square-label{display:none}.tv-day .tv-title{font-size:12px;line-height:1.35}.tv-cal-note{font-size:12px;color:#75877a;margin:12px 0 0}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:640px){.tv-panel{padding:14px}.tv-toolbar{align-items:stretch}.tv-search{order:3;flex:1 1 100%}.tv-search input{width:100%}.tv-filter{margin-left:auto}.tv-matrix-grid{grid-template-columns:1fr}.tv-calendar,.tv-calendar.month{overflow-x:auto;grid-template-columns:repeat(var(--tv-cols),minmax(155px,1fr))}.tv-title{font-size:14px}}
-</style><style>
-.employee-preview #app .side > :not([data-sect="tasks"]):not([data-sect="projects"]){display:none!important}
-.employee-preview #taskTabs{display:none!important}
-#employee-preview-notice{display:none}
-.employee-preview #employee-preview-notice{display:block;margin:0 0 18px;padding:12px 16px;border:1px solid #e6dfbb;border-radius:12px;background:#faf8ec;color:#5a563d;font-size:14px;line-height:1.45}
-.employee-preview #employee-preview-notice a{color:inherit;text-decoration:underline;margin-left:8px}
 </style></head>
 <body>
 <div id="login" hidden>
   <form id="loginForm">
     <h2>Дашборд</h2>
-    <p>Войдите, чтобы открыть CRM и аналитику.</p>
+    <p>Войдите, чтобы открыть дашборд.</p>
     <label>Почта<input id="lgEmail" type="email" autocomplete="username" required></label>
     <label>Пароль<input id="lgPass" type="password" autocomplete="current-password" required></label>
     <div class="err" id="lgErr" role="alert"></div>
@@ -1221,7 +1215,6 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
     <button class="sbtn" data-sect="projects" title="Проекты"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg><span class="lbl">Проекты</span></button>
     <button class="sbtn" data-sect="crm" title="CRM"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="lbl">CRM</span></button>
     <button class="sbtn" data-sect="salesplan" title="План продаж"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M6 16l5-5 4 3 5-7"/></svg><span class="lbl">План продаж</span></button>
-    <a class="sbtn" href="?employee-preview=1" title="Тестовый просмотр сотрудника"><span class="lbl">Тест сотрудника</span></a>
     <div class="navlbl" id="linksLbl">Ссылки</div>
     <a class="sbtn" id="driveLink" href="#" target="_blank" rel="noopener" title="Папка агентства на Google Диске"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 3h7.6l6.7 11.6-3.8 6.4H5.3L1.5 14.6z"/><path d="M8.2 3l6.7 11.6h7.6"/><path d="M15.8 3 5.3 21"/><path d="M1.5 14.6h7"/></svg><span class="lbl">Папка агентства</span><button class="sedit lbl" id="driveEdit" type="button" title="Изменить ссылку" aria-label="Изменить ссылку на папку">✎</button></a>
     <div id="linkList" class="navg"></div>
@@ -1241,7 +1234,6 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
   </header>
 
   <main>
-    <div id="employee-preview-notice"><b>Тестовый просмотр в вашем аккаунте.</b> Отдельный вход и ограничения доступа пока не настроены. Для проверки укажите в задаче исполнителя «Сотрудник (тест)». <a href="./">Вернуться в дашборд</a></div>
     <section id="v-list">
       <div class="crm-toolbar"><div class="crm-actions"><button class="btn" id="crmBoard" type="button">Канбан</button><button class="btn primary" id="crmCreate" type="button">Создать лид</button></div></div>
       <div class="filters">
@@ -1355,7 +1347,7 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
           <div class="esub-add"><input id="eSubIn" autocomplete="off" placeholder="Новый пункт, затем Enter" aria-label="Новый пункт"><button class="btn" id="eSubAdd" type="button">Добавить</button></div>
         </div>
         <label class="full"><span id="eSrcLbl">К чему относится</span><select id="eSrc"></select></label>
-        <label class="full">Исполнитель<input id="eAssignee" type="text" autocomplete="off" list="assigneeOptions" placeholder="Имя или email сотрудника"><datalist id="assigneeOptions"><option value="Сотрудник (тест)"></option></datalist></label>
+        <label class="full">Исполнитель<input id="eAssignee" type="text" autocomplete="off" list="assigneeOptions" placeholder="Email сотрудника"><datalist id="assigneeOptions"></datalist></label>
         <label>Дата и время<input type="hidden" id="eDue"><input type="hidden" id="eTime"><button type="button" class="pt-datebtn" id="eDateBtn" data-gc-edit><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg><span>Без даты</span></button></label>
         <label>Повтор<select id="eRep"><option value="">Без повтора</option><option value="daily">Ежедневно</option><option value="weekly">Еженедельно</option><option value="monthly">Ежемесячно</option></select></label>
         <label class="full tcheck" hidden><input type="checkbox" id="eKey">Ключевая задача</label>
@@ -1477,7 +1469,7 @@ const OLD_NAMES = {sent:'Материалы отправлены', done:'Зво�
 
 const $ = s => document.querySelector(s);
 let crmView = 'list';
-let db = null, leads = new Map(), view = window.employeePreviewMode ? 'alltasks' : 'dash', openId = null;
+let db = null, leads = new Map(), view = 'dash', openId = null;
 let filt = {q:'', status:'all', region:'all', sort:'new'}, listLimit = 200;
 let parsed = [];
 
@@ -1860,7 +1852,6 @@ function renderView(){
   $('#sub').textContent = ''; $('#sub').hidden = true;
 }
 function renderAll(){
-  if (window.refreshEmployeePreview) window.refreshEmployeePreview();
   renderStats();
   renderView();
   if (openId) renderDrawer();
@@ -2476,7 +2467,6 @@ function commitEdit(raw){
 }
 const inProj = () => view === 'projects' || view === 'ptasks' || view === 'atasks' || view === 'alltasks' || view === 'tasks';
 function dashRefresh(){
-  if (window.refreshEmployeePreview) window.refreshEmployeePreview();
   if (typeof editT !== 'undefined' && editT) renderTaskEditor();
   if (inProj()){
     if (gc) return;
@@ -2761,7 +2751,6 @@ function renderProjectsView(){
   const el = $('#v-ptasks'), elP = $('#v-projects');
   if (!db){ el.innerHTML = '<div class="empty-state"><strong>База недоступна</strong>Обновите страницу и войдите заново.</div>'; elP.innerHTML = el.innerHTML; return; }
   if (!dashLoaded.proj){ el.innerHTML = '<div class="empty-state">Загружаем задачи…</div>'; elP.innerHTML = el.innerHTML; renderCrmBoard(); return; }
-  if (window.employeePreviewMode){ if (window.renderEmployeePreview) window.renderEmployeePreview(); return; }
   const srcs = sources().filter(x => x.pid !== AG);
   if (pFilter !== 'all' && !srcs.some(x => x.pid === pFilter)) pFilter = 'all';
   const allT = allTasks(), every = allT.filter(it => it.pid !== AG);
@@ -3425,7 +3414,7 @@ function renderTaskEditor(force){
   if (!t){ closeTask(); return; }
   const isNew = !!editT.draft;
   const allSrcs = (isLead(editT.pid) || editT.pid === CRMG) ? [CRM_FREE].concat(crmSrcs()) : sources();
-  const srcs = window.employeePreviewMode && window.employeePreviewSources ? window.employeePreviewSources(allSrcs) : allSrcs;
+  const srcs = allSrcs;
   const src = srcs.find(x => x.pid === editT.pid) || {name: (projects.get(editT.pid) || {}).name || 'Проект', color: '#A7A7A7'};
   const set = (id, v) => { const el = $(id); if (force || document.activeElement !== el) el.value = v; };
   { const f = folderOf(editT.pid), can = canFolder(editT.pid), more = linksOf(editT.pid).filter(x => x.k !== 'folder');
@@ -3847,6 +3836,10 @@ $('#logoutBtn').addEventListener('click', async () => { await sb.auth.signOut();
 (async () => {
   const {data: {session}} = await sb.auth.getSession();
   if (!session){ $('#login').hidden = false; $('#lgEmail').focus(); return; }
+  if (session.user.id !== 'e323eb4d-e319-42a3-9d20-48d402f0a85b'){
+    if(typeof window.startEmployeeWorkspace !== 'function'){ $('#app').hidden=true; $('#login').hidden=false; $('#lgErr').textContent='Рабочее пространство сотрудника недоступно. Обратитесь к руководителю.'; return; }
+    await window.startEmployeeWorkspace(sb); return;
+  }
   db = makeDb();
   db.collection('dash').onSnapshot(s => {const goals={};s.docs.forEach(d=>{if(d.id.startsWith('salesplan-'+YEAR+'-'))goals[Number(d.id.split('-')[2])]=d.data().goal;});salesGoals=goals;salesGoalsLoaded=true;if(view==='salesplan')renderSalesPlan();else if(view==='dash')dashRefresh();},()=>{salesGoalsLoaded=true;if(view==='salesplan')renderSalesPlan();});
   db.doc('dash/y' + YEAR).onSnapshot(s => { fin = s.exists ? (s.data().months || null) : null; dashLoaded.fin = true; dashRefresh(); }, () => {});
@@ -3875,4 +3868,4 @@ $('#logoutBtn').addEventListener('click', async () => { await sb.auth.signOut();
 <script src="dashboard-crm.js?v=3" defer></script>
 <script src="dashboard-overview.js?v=44" defer></script>
 <script src="dashboard-dropdowns.js?v=1" defer></script>
-<script src="employee-preview.js?v=2" defer></script>
+
