@@ -199,31 +199,30 @@ function projectRegister(){
 function renderOverview(){
  const el=document.getElementById('v-dash');
  if(!db||!dashLoaded.fin||!dashLoaded.proj||!leadsLoaded){el.innerHTML='<div class="empty-state">Загружаем обзор…</div>';return;}
- const months=effMonths().map(calc), now=new Date().getMonth(), current=months[now];
- const tasks=[...allTasks(),...crmBoardTasks()].filter(x=>!x.t.done).sort((a,b)=>(a.t.due||'9999').localeCompare(b.t.due||'9999')||(a.t.time||'').localeCompare(b.t.time||''));
- const todayTasks=tasks.filter(x=>x.t.due ? x.t.due===todayISO() : x.t.bucket==='today');
-
- const max=Math.max(1,...months.map(x=>Math.abs(x.net))), total=months.reduce((a,c)=>a+c.net,0);
- const currentFinance=Array.isArray(fin) ? (fin[now] || {}) : {};
- const summaryValue=(channel,id,source)=>{
-  if(channelPreview){const saved=localStorage.getItem(previewKey(channel,id,now));if(saved!==null)return JSON.parse(saved);}
-  return getp(currentFinance,source);
- };
- const summarySum=(id,source)=>{
-  return channelPreview ? summaryValue('auto',id,source) : getp(currentFinance,source);
- };
- const budget=summarySum('budgetFunnel','auto.budget'), leadsTotal=summarySum('leads','auto.leads'), trialsTotal=summarySum('trials','auto.td'), dealsTotal=summarySum('deals','auto.sales');
- const metricItems=[
-  ['Рекламный бюджет',budget,true],
-  ['Лиды',leadsTotal,false],
-  ['Тест-драйвы',trialsTotal,false],
-  ['Сделки',dealsTotal,false],
-  ['Стоимость сделки',dealsTotal && budget != null ? budget / dealsTotal : null,true]
- ];
- const summary=`<section class="funnel-summary" aria-label="Ключевые показатели за ${MON_FULL[now].toLowerCase()}"><div class="funnel-summary-grid">${metricItems.map(([name,value,money])=>`<div class="funnel-summary-item"><span>${esc(name)}</span><strong>${value==null?'—':money?rub(value):nf.format(value)}</strong></div>`).join('')}</div></section>`;
- const metric=(label,value,sub,cls='')=>`<div class="ov-metric ${cls}"><span>${label}</span><strong>${value}</strong><small>${sub}</small></div>`;
- el.innerHTML=`<div class="overview"><div class="overview-top"><div class="ov-metrics">${metric('План продаж · цель',salesGoals[now] == null ? '—' : rub(salesGoals[now]),'')}${metric('План продаж · факт',rub(salesActual(now).reduce((sum,row)=>sum+row.amount,0)),'')}${metric('Проекты в работе',projList().filter(p=>p.status !== 'gone' && p.status !== 'trial').length,'')}${metric('Тест-драйвы в работе',projList().filter(p=>p.status === 'trial').length + all().filter(l=>l.status === 'td' && !projList().some(p=>p.status === 'trial' && p.name && (l.company||l.name||'').trim().toLowerCase() === p.name.trim().toLowerCase())).length,'')}</div>${summary}</div><div class="ov-grid"><section class="ov-panel profit-chart"><div class="ov-panel-head"><h3>Доход по месяцам ${YEAR}</h3></div>${(()=>{const valid=months.map((month,i)=>({month,i})).filter(x=>x.month.has);if(!valid.length)return '<p class="ov-note">Нет данных</p>';const lo=Math.min(0,...valid.map(x=>x.month.net)),hi=Math.max(1,...valid.map(x=>x.month.net)),y=v=>88-(v-lo)/(hi-lo)*70,points=valid.map(x=>[4+x.i*8.35,y(x.month.net)]),path=smoothPath(points);return `<div class="profit-plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" fill="none" stroke="var(--chart-profit)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>${valid.map(x=>`<button type="button" class="profit-point" style="left:${4+x.i*8.35}%;top:${y(x.month.net)}%" aria-label="${MON_FULL[x.i]}: ${rub(x.month.net)}"><span class="profit-tooltip"><span>${MON_FULL[x.i]}</span><b>${rub(x.month.net)}</b></span></button>`).join('')}</div><div class="profit-month-labels">${MON.map(m=>`<span>${m}</span>`).join('')}</div>`;})()}</section><section class="ov-panel"><div class="ov-panel-head"><h3>Задачи на сегодня · ${todayTasks.length}</h3><button class="btn" data-overview-tasks>Все задачи</button></div><div class="ov-task-list">${todayTasks.map((x,i)=>`<button class="ov-task" data-overview-task="${i}"><span><b>${esc(x.t.text||'Задача')}</b><small>${esc(x.name)}</small></span><time>${esc(x.t.due?dayTitle(x.t.due):'Без срока')}${x.t.time?' · '+esc(x.t.time):''}</time></button>`).join('')||'<p class="ov-note">На сегодня задач нет</p>'}</div></section></div><section class="card combined-payments">${payPlanHTML(sources())}${projectRegister()}</section>${monthlyFinanceHTML()}</div>`;
+ const now=new Date(), month=now.getMonth(), today=todayISO();
+ const allItems=[...allTasks(),...crmBoardTasks()];
+ const todayTasks=allItems.filter(x=>!x.t.done && (x.t.due ? x.t.due===today : x.t.bucket==='today')).sort((a,b)=>(a.t.time||'').localeCompare(b.t.time||''));
+ const completed=allItems.filter(x=>x.t.done && x.t.doneAt && dateISO(new Date(x.t.doneAt))===today).length;
+ const projectsList=projList(), active=projectsList.filter(p=>p.status!=='gone' && p.status!=='trial').length;
+ const normalize=v=>String(v||'').trim().toLocaleLowerCase().replace(/ё/g,'е');
+ const trials=projectsList.filter(p=>p.status==='trial').length + all().filter(l=>l.status==='td' && !projectsList.some(p=>p.status==='trial' && (p.leadId===l.id || (p.name && normalize(p.name)===normalize(l.company||l.name))))).length;
+ const due=projectsList.filter(p=>p.status!=='gone' && p.status!=='trial' && p.payDate).sort((a,b)=>a.payDate.localeCompare(b.payDate));
+ const goal=now.getFullYear()===YEAR ? salesGoals[month] : null;
+ const fact=now.getFullYear()===YEAR ? salesActual(month).reduce((sum,row)=>sum+row.amount,0) : 0;
+ const progress=goal>0 ? Math.min(100,Math.max(0,fact/goal*100)) : 0;
+ const date=now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+ el.innerHTML=`<div class="overview home-overview">
+ <header class="home-heading"><h1>Обзор</h1><p>${esc(date)}</p></header>
+ <div class="home-layout"><div class="home-main">
+ <section class="home-card"><h2>Активность сегодня</h2><div class="home-activity">
+ <div><strong>${completed}</strong><span>Задач завершено</span></div><div><strong>${active}</strong><span>Проектов в работе</span></div><div><strong>${trials}</strong><span>Тест-драйвов в работе</span></div></div></section>
+ <section class="home-card"><div class="home-card-head"><h2>Задачи на сегодня · ${todayTasks.length}</h2><button type="button" class="home-link" data-overview-tasks>Все задачи</button></div><div class="home-task-list">${todayTasks.map((x,i)=>`<button type="button" class="home-row" data-overview-task="${i}"><span><b>${esc(x.t.text||'Задача')}</b><small>${esc(x.name||'')}</small></span><time>${esc(x.t.time||'')}</time></button>`).join('')||'<p class="home-empty">На сегодня задач нет</p>'}</div></section>
+ <section class="home-card"><div class="home-card-head"><h2>Ожидаемые оплаты</h2><button type="button" class="home-link" data-overview-payments>График оплат</button></div><div class="home-pay-list">${due.slice(0,5).map(p=>`<div class="home-row"><span><b>${esc(p.name||'Без названия')}</b><small>${esc(dayTitle(p.payDate))}${p.payDate<today?' · Просрочено':''}</small></span><strong>${p.check!=null && p.check!==''?rub(p.check):'Сумма не указана'}</strong></div>`).join('')||'<p class="home-empty">Запланированных оплат нет</p>'}</div></section>
+ </div><aside class="home-side"><section class="home-card"><div class="home-card-head"><h2>План продаж</h2><button type="button" class="home-link" data-overview-sales>${esc(now.toLocaleDateString('ru-RU',{month:'long',year:'numeric'}))}</button></div><p class="home-plan-amount"><b>${rub(fact)}</b> / ${goal==null?'цель не задана':rub(goal)}</p><div class="home-progress" role="progressbar" aria-label="Выполнение плана продаж" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress)}"><span style="width:${progress}%"></span></div><p class="home-empty">${goal==null?'Укажите цель в плане продаж':'Осталось '+rub(Math.max(0,goal-fact))}</p></section></aside></div>
+ <details class="home-details" id="overview-finance"><summary>Показатели и финансы</summary><section class="card combined-payments" id="overview-payment-plan">${payPlanHTML(sources())}${projectRegister()}</section>${monthlyFinanceHTML()}</details></div>`;
  el.querySelector('[data-overview-tasks]').onclick=()=>document.querySelector('[data-sect="tasks"]').click();
+ el.querySelector('[data-overview-sales]').onclick=()=>document.querySelector('[data-sect="salesplan"]').click();
+ el.querySelector('[data-overview-payments]').onclick=()=>{const details=el.querySelector('#overview-finance');details.open=true;el.querySelector('#overview-payment-plan').scrollIntoView({behavior:'smooth'});};
  el.querySelectorAll('[data-overview-task]').forEach(button=>button.onclick=()=>{const task=todayTasks[Number(button.dataset.overviewTask)];openTask(task.pid,task.t.id);});
 }
 if(typeof view!=='undefined'&&view==='dash')renderOverview();
