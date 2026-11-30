@@ -201,7 +201,6 @@ function renderOverview(){
  if(!db||!dashLoaded.fin||!dashLoaded.proj||!leadsLoaded){el.innerHTML='<div class="empty-state">Загружаем обзор…</div>';return;}
  const now=new Date(), month=now.getMonth(), today=todayISO();
  const allItems=[...allTasks(),...crmBoardTasks()];
- const todayTasks=allItems.filter(x=>!x.t.done && (x.t.due ? x.t.due===today : x.t.bucket==='today')).sort((a,b)=>(a.t.time||'').localeCompare(b.t.time||''));
  const planned=allItems.filter(x=>x.t.due ? x.t.due===today : x.t.bucket==='today').length;
  const completed=allItems.filter(x=>x.t.done && x.t.doneAt && dateISO(new Date(x.t.doneAt))===today).length;
  const projectsList=projList(), active=projectsList.filter(p=>p.status!=='gone' && p.status!=='trial').length;
@@ -217,13 +216,11 @@ function renderOverview(){
  <div class="home-layout"><div class="home-main">
  <section class="home-card"><h2>Активность сегодня</h2><div class="home-activity">
  <div><strong>${planned}</strong><span>Задач запланировано</span></div><div><strong>${completed}</strong><span>Задач завершено</span></div><div><strong>${active}</strong><span>Проектов в работе</span></div><div><strong>${trials}</strong><span>Тест-драйвов в работе</span></div></div></section>
- <section class="home-card"><div class="home-card-head"><h2>Задачи на сегодня · ${todayTasks.length}</h2><button type="button" class="home-link" data-overview-tasks>Все задачи</button></div><div class="home-task-list">${todayTasks.map((x,i)=>`<button type="button" class="home-row" data-overview-task="${i}"><span><b>${esc(x.t.text||'Задача')}</b><small>${esc(x.name||'')}</small></span><time>${esc(x.t.time||'')}</time></button>`).join('')||'<p class="home-empty">На сегодня задач нет</p>'}</div></section>
+ 
  
  </div><aside class="home-side" style="display:grid;gap:18px"><section class="home-card"><div class="home-card-head"><h2>План продаж</h2><button type="button" class="home-link" data-overview-sales>${esc(now.toLocaleDateString('ru-RU',{month:'long',year:'numeric'}))}</button></div><p class="home-plan-amount"><b>${rub(fact)}</b> / ${goal==null?'цель не задана':rub(goal)}</p><div class="home-progress" role="progressbar" aria-label="Выполнение плана продаж" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress)}"><span style="width:${progress}%"></span></div><p class="home-empty">${goal==null?'Укажите цель в плане продаж':'Осталось '+rub(Math.max(0,goal-fact))}</p></section><section class="home-card"><div class="home-card-head"><h2>Ожидаемые оплаты</h2><button type="button" class="home-link" data-overview-payments>График оплат</button></div><div class="home-pay-list">${due.slice(0,5).map(p=>`<div class="home-row"><span><b>${esc(p.name||'Без названия')}</b><small>${esc(dayTitle(p.payDate))}${p.payDate<today?' · Просрочено':''}</small></span><strong>${p.check!=null && p.check!==''?rub(p.check):'Сумма не указана'}</strong></div>`).join('')||'<p class="home-empty">Запланированных оплат нет</p>'}</div></section></aside></div>
  <details class="home-details" id="overview-finance"><summary>Показатели и финансы</summary><section class="card combined-payments">${projectRegister()}</section>${monthlyFinanceHTML()}</details></div>`;
- el.querySelector('[data-overview-tasks]').onclick=()=>document.querySelector('[data-sect="tasks"]').click();
  el.querySelector('[data-overview-sales]').onclick=()=>document.querySelector('[data-sect="salesplan"]').click();
  el.querySelector('[data-overview-payments]').onclick=()=>{document.querySelector('[data-sect="salesplan"]').click();document.querySelector('#sales-payment-plan')?.scrollIntoView({behavior:'smooth',block:'start'});};
- el.querySelectorAll('[data-overview-task]').forEach(button=>button.onclick=()=>{const task=todayTasks[Number(button.dataset.overviewTask)];openTask(task.pid,task.t.id);});
 }
 if(typeof view!=='undefined'&&view==='dash')renderOverview();
