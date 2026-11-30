@@ -71,3 +71,14 @@ input::placeholder,textarea::placeholder{color:#89978d}
 .tl-slot b,.tl-slot span{color:#314738}
 .mobile-menu-toggle{background:#fff!important;color:#304137!important;border-color:#d4ded4!important}
 #login{background:transparent}#login form{background:#fff!important;color:#26372d!important;border-color:#d4ded4!important}
+
+/* Единое скругление интерфейса */
+:root:root:root{--radius-ui:15px;--r:15px}
+:where(button, input:not([type=checkbox]):not([type=radio]), select, textarea, dialog,
+ .side,.card,.panel,.kpi,.lcard,.pcard,.pi,.ov-metric,.ov-panel,.sales-metrics,.sales-box,
+ .funnel-summary,.rlist,.rblock,.sheet,.lead-panel,.lead-sheet,.crm-dialog,.payplan,.tl,
+ .dash-dropdown,.month-switch,.fchip,.pill,.tag,.btn,.tabs,.tab,.gc,.gc-pop,.empty-state){
+ border-radius:15px!important;
+}
+.tboard .rlist li[data-tid] input.rc,
+input.rc{border-radius:4px!important}
