@@ -82,3 +82,5 @@ input::placeholder,textarea::placeholder{color:#89978d}
 }
 .tboard .rlist li[data-tid] input.rc,
 input.rc{border-radius:4px!important}
+
+.rc:checked::after{content:"";width:7px;height:12px;border:solid #314a36;border-width:0 2px 2px 0;border-radius:0;background:transparent;transform:rotate(45deg) translate(-1px,-1px)}
