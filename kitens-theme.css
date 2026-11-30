@@ -170,3 +170,5 @@ input.rc{border-radius:4px!important}
 .sales-plan .payplan .tl-track.empty::after{color:#829187!important}
 @media(max-width:850px){.home-main>.monthly-finance,.sales-plan .combined-payments{padding:20px!important}}
 @media(max-width:500px){.home-main>.monthly-finance .card-h h2,.sales-plan .payplan .rb-h h2{font-size:18px!important}}
+
+.sales-plan .payplan .tl-g.w{display:none!important}
