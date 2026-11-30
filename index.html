@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
+<script>window.employeePreviewMode = new URLSearchParams(location.search).get("employee-preview") === "1"; if(window.employeePreviewMode) document.documentElement.classList.add("employee-preview");</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -1195,6 +1196,12 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
 .tv-unassigned{max-height:280px;overflow-y:auto;scrollbar-width:thin}.tv-card{background:#fff;border:1px solid #d8e3d6;border-radius:15px;padding:11px 12px;margin-top:8px}.tv-meta{font-size:12px;color:#728477;padding:5px 0}.tv-square-label{display:flex;align-items:center;gap:7px;color:#728477;font-size:12px}.tv-square-label select{min-width:0;max-width:100%;border:1px solid #d5e2d3;border-radius:10px;padding:4px;background:#fff;color:#40574a;font:12px Onest,Arial,sans-serif}
 .tv-cal-toolbar{justify-content:space-between;background:transparent;padding:12px 0;border:0}.tv-cal-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tv-cal-nav button{border:1px solid #d2dfd0;background:#fff;padding:6px 10px}.tv-calendar{display:grid;grid-template-columns:repeat(var(--tv-cols),minmax(130px,1fr));overflow:auto;border-top:1px solid #dce5d9;border-left:1px solid #dce5d9}.tv-calendar.month{grid-template-columns:repeat(7,minmax(130px,1fr))}.tv-day{min-height:120px;max-height:360px;overflow-y:auto;scrollbar-width:thin;padding:8px;border-right:1px solid #dce5d9;border-bottom:1px solid #dce5d9;min-width:0;background:#f9fbf7}.tv-day.today{background:#eaf4e5}.tv-day-head{font-size:13px;color:#536b5a}.tv-day .tv-card{padding:8px}.tv-day .tv-square-label{display:none}.tv-day .tv-title{font-size:12px;line-height:1.35}.tv-cal-note{font-size:12px;color:#75877a;margin:12px 0 0}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:640px){.tv-panel{padding:14px}.tv-toolbar{align-items:stretch}.tv-search{order:3;flex:1 1 100%}.tv-search input{width:100%}.tv-filter{margin-left:auto}.tv-matrix-grid{grid-template-columns:1fr}.tv-calendar,.tv-calendar.month{overflow-x:auto;grid-template-columns:repeat(var(--tv-cols),minmax(155px,1fr))}.tv-title{font-size:14px}}
+</style><style>
+.employee-preview #app .side > :not([data-sect="tasks"]):not([data-sect="projects"]){display:none!important}
+.employee-preview #taskTabs{display:none!important}
+#employee-preview-notice{display:none}
+.employee-preview #employee-preview-notice{display:block;margin:0 0 18px;padding:12px 16px;border:1px solid #e6dfbb;border-radius:12px;background:#faf8ec;color:#5a563d;font-size:14px;line-height:1.45}
+.employee-preview #employee-preview-notice a{color:inherit;text-decoration:underline;margin-left:8px}
 </style></head>
 <body>
 <div id="login" hidden>
@@ -1234,6 +1241,7 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
   </header>
 
   <main>
+    <div id="employee-preview-notice"><b>Тестовый просмотр в вашем аккаунте.</b> Отдельный вход и ограничения доступа пока не настроены. Для проверки укажите в задаче исполнителя «Сотрудник (тест)». <a href="./">Вернуться в дашборд</a></div>
     <section id="v-list">
       <div class="crm-toolbar"><div class="crm-actions"><button class="btn" id="crmBoard" type="button">Канбан</button><button class="btn primary" id="crmCreate" type="button">Создать лид</button></div></div>
       <div class="filters">
@@ -1469,7 +1477,7 @@ const OLD_NAMES = {sent:'Материалы отправлены', done:'Зво�
 
 const $ = s => document.querySelector(s);
 let crmView = 'list';
-let db = null, leads = new Map(), view = 'dash', openId = null;
+let db = null, leads = new Map(), view = window.employeePreviewMode ? 'alltasks' : 'dash', openId = null;
 let filt = {q:'', status:'all', region:'all', sort:'new'}, listLimit = 200;
 let parsed = [];
 
@@ -2753,6 +2761,7 @@ function renderProjectsView(){
   const el = $('#v-ptasks'), elP = $('#v-projects');
   if (!db){ el.innerHTML = '<div class="empty-state"><strong>База недоступна</strong>Обновите страницу и войдите заново.</div>'; elP.innerHTML = el.innerHTML; return; }
   if (!dashLoaded.proj){ el.innerHTML = '<div class="empty-state">Загружаем задачи…</div>'; elP.innerHTML = el.innerHTML; renderCrmBoard(); return; }
+  if (window.employeePreviewMode){ if (window.renderEmployeePreview) window.renderEmployeePreview(); return; }
   const srcs = sources().filter(x => x.pid !== AG);
   if (pFilter !== 'all' && !srcs.some(x => x.pid === pFilter)) pFilter = 'all';
   const allT = allTasks(), every = allT.filter(it => it.pid !== AG);
@@ -3415,7 +3424,9 @@ function renderTaskEditor(force){
   const t = edTask();
   if (!t){ closeTask(); return; }
   const isNew = !!editT.draft;
-  const srcs = (isLead(editT.pid) || editT.pid === CRMG) ? [CRM_FREE].concat(crmSrcs()) : sources(), src = srcs.find(x => x.pid === editT.pid) || {name: (projects.get(editT.pid) || {}).name || 'Проект', color: '#A7A7A7'};
+  const allSrcs = (isLead(editT.pid) || editT.pid === CRMG) ? [CRM_FREE].concat(crmSrcs()) : sources();
+  const srcs = window.employeePreviewMode && window.employeePreviewSources ? window.employeePreviewSources(allSrcs) : allSrcs;
+  const src = srcs.find(x => x.pid === editT.pid) || {name: (projects.get(editT.pid) || {}).name || 'Проект', color: '#A7A7A7'};
   const set = (id, v) => { const el = $(id); if (force || document.activeElement !== el) el.value = v; };
   { const f = folderOf(editT.pid), can = canFolder(editT.pid), more = linksOf(editT.pid).filter(x => x.k !== 'folder');
     $('#tFolder').innerHTML = (f ? `<a class="tfold" href="${esc(f)}" target="_blank" rel="noopener">${ICON_FOLDER}Папка</a>`
@@ -3864,4 +3875,4 @@ $('#logoutBtn').addEventListener('click', async () => { await sb.auth.signOut();
 <script src="dashboard-crm.js?v=3" defer></script>
 <script src="dashboard-overview.js?v=44" defer></script>
 <script src="dashboard-dropdowns.js?v=1" defer></script>
-<script src="employee-preview.js?v=1" defer></script>
+<script src="employee-preview.js?v=2" defer></script>
