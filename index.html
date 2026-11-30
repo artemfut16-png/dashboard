@@ -1189,7 +1189,7 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
 .tv-segment button,.tv-cal-nav button{border:0;border-radius:12px;padding:8px 12px;background:transparent;color:#34473d;font:500 13px Onest,Arial,sans-serif;cursor:pointer}
 .tv-segment button[aria-pressed=true]{background:#293d31;color:#fff}.tv-segment button:hover:not([aria-pressed=true]){background:#d9e5d9}
 .tv-search input,.tv-filter select,.tv-date-filter select{height:38px;border:1px solid #d2ded2;border-radius:15px;padding:0 12px;color:#31453a;background:#fff;font:14px Onest,Arial,sans-serif}.tv-search{flex:1 1 160px}.tv-search input{width:min(100%,280px)}.tv-filter{margin-left:auto}
-.tv-table-scroll{overflow-x:auto}.tv-table{width:100%;min-width:960px;table-layout:fixed;border-collapse:collapse;text-align:left}.tv-table th:nth-child(1){width:40%}.tv-table th:nth-child(2){width:17%}.tv-table th:nth-child(3){width:30%}.tv-table th:nth-child(4){width:13%}.tv-table td:nth-child(2),.tv-table td:nth-child(4){white-space:nowrap}.tv-table td{overflow-wrap:anywhere}.tv-table th{background:#eaf0e8;color:#63766b;font-size:13px;font-weight:600}.tv-table th,.tv-table td{padding:14px 12px;border-bottom:1px solid #e0e9df;vertical-align:top}.tv-table td{font-size:14px}.tv-table tr:last-child td{border-bottom:0}
+.tv-table-scroll{overflow-x:auto}.tv-table{width:100%;min-width:960px;table-layout:fixed;border-collapse:collapse;text-align:left} .tv-table th:nth-child(1){width:35%}.tv-table th:nth-child(2){width:14%}.tv-table th:nth-child(3){width:22%}.tv-table th:nth-child(4){width:17%}.tv-table th:nth-child(5){width:12%}.tv-table td:nth-child(2),.tv-table td:nth-child(5){white-space:nowrap}.tv-table td{overflow-wrap:anywhere}.tv-table th{background:#eaf0e8;color:#63766b;font-size:13px;font-weight:600}.tv-table th,.tv-table td{padding:14px 12px;border-bottom:1px solid #e0e9df;vertical-align:top}.tv-table td{font-size:14px}.tv-table tr:last-child td{border-bottom:0}
 .tv-card-top{display:flex;align-items:flex-start;gap:9px;min-width:0}.tv-card-top input{flex:none;margin-top:3px;accent-color:#3b5944}.tv-title{padding:0;border:0;background:none;text-align:left;color:#30463a;font:600 14px/1.45 Onest,Arial,sans-serif;cursor:pointer;overflow-wrap:anywhere}.tv-title:hover{text-decoration:underline;text-underline-offset:3px}.tv-title:focus-visible,.tv-segment button:focus-visible{outline:2px solid #83af78;outline-offset:2px}
 .tv-empty{padding:16px 8px;color:#77877b;font-size:13px}.tv-matrix{padding-top:18px}.tv-unassigned{margin-bottom:20px}.tv-matrix-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tv-quadrant{min-height:120px;padding:14px;border:1px solid #dce5d7;border-radius:15px;background:#eaf1e4}.tv-q-do{background:#fbefdf}.tv-q-plan{background:#e9f2e1}.tv-q-delegate{background:#e3eef2}.tv-q-later{background:#edf2ec}.tv-quadrant-head small{color:#697b70}.tv-quadrant h3 span,.tv-unassigned h3 span{font-size:12px;padding:2px 7px;border-radius:15px;background:#e3ebe1}
 .tv-unassigned{max-height:280px;overflow-y:auto;scrollbar-width:thin}.tv-card{background:#fff;border:1px solid #d8e3d6;border-radius:15px;padding:11px 12px;margin-top:8px}.tv-meta{font-size:12px;color:#728477;padding:5px 0}.tv-square-label{display:flex;align-items:center;gap:7px;color:#728477;font-size:12px}.tv-square-label select{min-width:0;max-width:100%;border:1px solid #d5e2d3;border-radius:10px;padding:4px;background:#fff;color:#40574a;font:12px Onest,Arial,sans-serif}
@@ -1346,6 +1346,7 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
           <div class="esub-add"><input id="eSubIn" autocomplete="off" placeholder="Новый пункт, затем Enter" aria-label="Новый пункт"><button class="btn" id="eSubAdd" type="button">Добавить</button></div>
         </div>
         <label class="full"><span id="eSrcLbl">К чему относится</span><select id="eSrc"></select></label>
+        <label class="full">Исполнитель<input id="eAssignee" type="text" autocomplete="off" placeholder="Имя или email сотрудника"></label>
         <label>Дата и время<input type="hidden" id="eDue"><input type="hidden" id="eTime"><button type="button" class="pt-datebtn" id="eDateBtn" data-gc-edit><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg><span>Без даты</span></button></label>
         <label>Повтор<select id="eRep"><option value="">Без повтора</option><option value="daily">Ежедневно</option><option value="weekly">Еженедельно</option><option value="monthly">Ежемесячно</option></select></label>
         <label class="full tcheck" hidden><input type="checkbox" id="eKey">Ключевая задача</label>
@@ -2693,7 +2694,7 @@ function taskViewCard(it){
 function taskListOrder(t){ return Number.isFinite(t.listOrder) ? t.listOrder : (t.due ? Date.parse(t.due+'T00:00:00Z') : Date.UTC(9999,0,1)) + (Math.abs(ordOf(t)) % 86400000) / 100; }
 function taskListHTML(items){
  if(!items.length) return '<div class="tv-empty">Задач по выбранным условиям нет</div>';
- return `<div class="tv-table-scroll"><table class="tv-table"><thead><tr><th>Задача</th><th>Срок</th><th>Проект / клиент</th><th>Статус</th></tr></thead><tbody>${items.map(it=>{const t=it.t;return `<tr draggable="true" data-list-task="${esc(t.id)}" data-list-pid="${esc(it.pid)}" data-list-order="${taskListOrder(t)}"><td><div class="tv-card-top"><span class="tv-drag-handle" aria-hidden="true" title="Перетащить задачу">⠿</span><input type="checkbox" data-ptask="${esc(t.id)}" data-pid="${esc(it.pid)}" ${t.done?'checked':''} aria-label="Выполнено"><button type="button" class="tv-title" data-tv-open="${esc(t.id)}" data-pid="${esc(it.pid)}">${esc(t.text)}</button></div></td><td>${t.due?esc(dayTitle(t.due)):'Без срока'}</td><td>${esc(it.name)}</td><td>${t.done?'Выполнена':'Открыта'}</td></tr>`}).join('')}</tbody></table></div>`;
+ return `<div class="tv-table-scroll"><table class="tv-table"><thead><tr><th>Задача</th><th>Срок</th><th>Проект / клиент</th><th>Исполнитель</th><th>Статус</th></tr></thead><tbody>${items.map(it=>{const t=it.t;return `<tr draggable="true" data-list-task="${esc(t.id)}" data-list-pid="${esc(it.pid)}" data-list-order="${taskListOrder(t)}"><td><div class="tv-card-top"><span class="tv-drag-handle" aria-hidden="true" title="Перетащить задачу">⠿</span><input type="checkbox" data-ptask="${esc(t.id)}" data-pid="${esc(it.pid)}" ${t.done?'checked':''} aria-label="Выполнено"><button type="button" class="tv-title" data-tv-open="${esc(t.id)}" data-pid="${esc(it.pid)}">${esc(t.text)}</button></div></td><td>${t.due?esc(dayTitle(t.due)):'Без срока'}</td><td>${esc(it.name)}</td><td>${esc(t.assignee||'')}</td><td>${t.done?'Выполнена':'Открыта'}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 function taskMatrixHTML(items){
  const unassigned=items.filter(it=>!taskSquares.some(s=>s[0]===it.t.matrixQuadrant));
@@ -3432,7 +3433,7 @@ function renderTaskEditor(force){
   $('#tOk').textContent = isNew ? 'Добавить' : 'Готово';
   $('#eDone').closest('label').hidden = isNew;
   $('#eText').placeholder = isNew ? 'Что сделать' : '';
-  set('#eText', t.text); set('#eDue', t.due || ''); set('#eTime', t.time || ''); set('#eRep', t.repeat || '');
+  set('#eText', t.text); set('#eAssignee', t.assignee || ''); set('#eDue', t.due || ''); set('#eTime', t.time || ''); set('#eRep', t.repeat || '');
   gcLabel($('#eDateBtn'), t.due || '', t.time || '', 'Без даты');
   renderSubEditor(t);
   $('#eKey').checked = !!t.key; $('#eDone').checked = !!t.done;
@@ -3443,6 +3444,7 @@ document.addEventListener('change', e => {
   const {pid, tid} = editT, id = e.target.id, today = todayISO();
   const t = edTask(); if (!t) return;
   if (id === 'eText'){ const v = e.target.value.trim(); if (editT.draft){ edPatch({text: v}); return; } if (!v){ e.target.value = t.text; return; } edPatch({text: v}); }
+  else if (id === 'eAssignee') edPatch({assignee: e.target.value.trim()});
   else if (id === 'eDue'){ const due = e.target.value || ''; edPatch({due, bucket: 'later'}); }
   else if (id === 'eTime') edPatch({time: e.target.value || ''});
   else if (id === 'eRep'){ const repeat = e.target.value || ''; edPatch({repeat, due: t.due || (repeat ? today : '')}); }
