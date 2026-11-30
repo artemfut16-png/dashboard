@@ -9,7 +9,8 @@
 <link rel="manifest" href="dashboard.webmanifest">
 <meta name="theme-color" content="#000000">
 <title>Дашборд</title>
-<style>:root{color-scheme:dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{color-scheme:dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}.tv-drag-handle{cursor:grab;color:#81958a;font-size:18px;line-height:1}.tv-table tr[draggable=true]{cursor:grab}.tv-table tr.tv-dragging{opacity:.45}.tv-table tr.tv-drop-before td{box-shadow:inset 0 2px #4d7959}.tv-table tr.tv-drop-after td{box-shadow:inset 0 -2px #4d7959}
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
@@ -1188,7 +1189,7 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
 .tv-segment button,.tv-cal-nav button{border:0;border-radius:12px;padding:8px 12px;background:transparent;color:#34473d;font:500 13px Onest,Arial,sans-serif;cursor:pointer}
 .tv-segment button[aria-pressed=true]{background:#293d31;color:#fff}.tv-segment button:hover:not([aria-pressed=true]){background:#d9e5d9}
 .tv-search input,.tv-filter select,.tv-date-filter select{height:38px;border:1px solid #d2ded2;border-radius:15px;padding:0 12px;color:#31453a;background:#fff;font:14px Onest,Arial,sans-serif}.tv-search{flex:1 1 160px}.tv-search input{width:min(100%,280px)}.tv-filter{margin-left:auto}
-.tv-table-scroll{overflow-x:auto}.tv-table{width:100%;min-width:960px;table-layout:fixed;border-collapse:collapse;text-align:left}.tv-table th:nth-child(1){width:36%}.tv-table th:nth-child(2){width:15%}.tv-table th:nth-child(3){width:25%}.tv-table th:nth-child(4){width:14%}.tv-table th:nth-child(5){width:10%}.tv-table td:nth-child(2),.tv-table td:nth-child(5){white-space:nowrap}.tv-table td{overflow-wrap:anywhere}.tv-table th{background:#eaf0e8;color:#63766b;font-size:13px;font-weight:600}.tv-table th,.tv-table td{padding:14px 12px;border-bottom:1px solid #e0e9df;vertical-align:top}.tv-table td{font-size:14px}.tv-table tr:last-child td{border-bottom:0}
+.tv-table-scroll{overflow-x:auto}.tv-table{width:100%;min-width:960px;table-layout:fixed;border-collapse:collapse;text-align:left}.tv-table th:nth-child(1){width:40%}.tv-table th:nth-child(2){width:17%}.tv-table th:nth-child(3){width:30%}.tv-table th:nth-child(4){width:13%}.tv-table td:nth-child(2),.tv-table td:nth-child(4){white-space:nowrap}.tv-table td{overflow-wrap:anywhere}.tv-table th{background:#eaf0e8;color:#63766b;font-size:13px;font-weight:600}.tv-table th,.tv-table td{padding:14px 12px;border-bottom:1px solid #e0e9df;vertical-align:top}.tv-table td{font-size:14px}.tv-table tr:last-child td{border-bottom:0}
 .tv-card-top{display:flex;align-items:flex-start;gap:9px;min-width:0}.tv-card-top input{flex:none;margin-top:3px;accent-color:#3b5944}.tv-title{padding:0;border:0;background:none;text-align:left;color:#30463a;font:600 14px/1.45 Onest,Arial,sans-serif;cursor:pointer;overflow-wrap:anywhere}.tv-title:hover{text-decoration:underline;text-underline-offset:3px}.tv-title:focus-visible,.tv-segment button:focus-visible{outline:2px solid #83af78;outline-offset:2px}
 .tv-empty{padding:16px 8px;color:#77877b;font-size:13px}.tv-matrix{padding-top:18px}.tv-unassigned{margin-bottom:20px}.tv-matrix-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tv-quadrant{min-height:120px;padding:14px;border:1px solid #dce5d7;border-radius:15px;background:#eaf1e4}.tv-q-do{background:#fbefdf}.tv-q-plan{background:#e9f2e1}.tv-q-delegate{background:#e3eef2}.tv-q-later{background:#edf2ec}.tv-quadrant-head small{color:#697b70}.tv-quadrant h3 span,.tv-unassigned h3 span{font-size:12px;padding:2px 7px;border-radius:15px;background:#e3ebe1}
 .tv-unassigned{max-height:280px;overflow-y:auto;scrollbar-width:thin}.tv-card{background:#fff;border:1px solid #d8e3d6;border-radius:15px;padding:11px 12px;margin-top:8px}.tv-meta{font-size:12px;color:#728477;padding:5px 0}.tv-square-label{display:flex;align-items:center;gap:7px;color:#728477;font-size:12px}.tv-square-label select{min-width:0;max-width:100%;border:1px solid #d5e2d3;border-radius:10px;padding:4px;background:#fff;color:#40574a;font:12px Onest,Arial,sans-serif}
@@ -2689,9 +2690,10 @@ function taskViewCard(it){
  const t=it.t, opts=taskSquares.map(([id,label])=>`<option value="${id}" ${t.matrixQuadrant===id?'selected':''}>${label}</option>`).join('');
  return `<div class="tv-card"><div class="tv-card-top"><input type="checkbox" data-ptask="${esc(t.id)}" data-pid="${esc(it.pid)}" ${t.done?'checked':''} aria-label="Выполнено"><button class="tv-title" type="button" data-tv-open="${esc(t.id)}" data-pid="${esc(it.pid)}">${esc(t.text)}</button></div><div class="tv-meta">${esc(it.name)}${t.due?' · '+esc(dayTitle(t.due)):''}</div><label class="tv-square-label">Квадрат <select data-tv-square="${esc(t.id)}" data-pid="${esc(it.pid)}" aria-label="Квадрат задачи"><option value="">Без квадрата</option>${opts}</select></label></div>`;
 }
+function taskListOrder(t){ return Number.isFinite(t.listOrder) ? t.listOrder : (t.due ? Date.parse(t.due+'T00:00:00Z') : Date.UTC(9999,0,1)) + (Math.abs(ordOf(t)) % 86400000) / 100; }
 function taskListHTML(items){
  if(!items.length) return '<div class="tv-empty">Задач по выбранным условиям нет</div>';
- return `<div class="tv-table-scroll"><table class="tv-table"><thead><tr><th>Задача</th><th>Срок</th><th>Проект / клиент</th><th>Приоритет</th><th>Статус</th></tr></thead><tbody>${items.map(it=>{const t=it.t;return `<tr><td><div class="tv-card-top"><input type="checkbox" data-ptask="${esc(t.id)}" data-pid="${esc(it.pid)}" ${t.done?'checked':''} aria-label="Выполнено"><button type="button" class="tv-title" data-tv-open="${esc(t.id)}" data-pid="${esc(it.pid)}">${esc(t.text)}</button></div></td><td>${t.due?esc(dayTitle(t.due)):'Без срока'}</td><td>${esc(it.name)}</td><td>${t.matrixQuadrant?esc(taskSquares.find(x=>x[0]===t.matrixQuadrant)?.[1]||'Обычный'):'Обычный'}</td><td>${t.done?'Выполнена':'Открыта'}</td></tr>`}).join('')}</tbody></table></div>`;
+ return `<div class="tv-table-scroll"><table class="tv-table"><thead><tr><th>Задача</th><th>Срок</th><th>Проект / клиент</th><th>Статус</th></tr></thead><tbody>${items.map(it=>{const t=it.t;return `<tr draggable="true" data-list-task="${esc(t.id)}" data-list-pid="${esc(it.pid)}" data-list-order="${taskListOrder(t)}"><td><div class="tv-card-top"><span class="tv-drag-handle" aria-hidden="true" title="Перетащить задачу">⠿</span><input type="checkbox" data-ptask="${esc(t.id)}" data-pid="${esc(it.pid)}" ${t.done?'checked':''} aria-label="Выполнено"><button type="button" class="tv-title" data-tv-open="${esc(t.id)}" data-pid="${esc(it.pid)}">${esc(t.text)}</button></div></td><td>${t.due?esc(dayTitle(t.due)):'Без срока'}</td><td>${esc(it.name)}</td><td>${t.done?'Выполнена':'Открыта'}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 function taskMatrixHTML(items){
  const unassigned=items.filter(it=>!taskSquares.some(s=>s[0]===it.t.matrixQuadrant));
@@ -2706,11 +2708,30 @@ function taskCalendarHTML(items){
 function taskMatchesDate(t,filter){ const due=t.due || '', today=todayISO(); if(filter==='today') return due===today; if(filter==='week') return !!due && due>=today && due<=isoPlus(7); if(filter==='overdue') return !!due && due<today && !t.done; if(filter==='none') return !due; return true; }
 function unifiedTaskBoard(items,chips){
  const query=taskSearch.trim().toLocaleLowerCase('ru');
- const shown=items.filter(it=>taskMatchesDate(it.t,taskDateFilter) && (taskStatusFilter==='all'||(taskStatusFilter==='done'?it.t.done:!it.t.done)) && (!query || [it.t.text,it.name].some(v=>String(v||'').toLocaleLowerCase('ru').includes(query)))).sort((a,b)=>String(a.t.due||'9999').localeCompare(String(b.t.due||'9999'))||ordOf(a.t)-ordOf(b.t));
+ const shown=items.filter(it=>taskMatchesDate(it.t,taskDateFilter) && (taskStatusFilter==='all'||(taskStatusFilter==='done'?it.t.done:!it.t.done)) && (!query || [it.t.text,it.name].some(v=>String(v||'').toLocaleLowerCase('ru').includes(query)))).sort((a,b)=>taskListOrder(a.t)-taskListOrder(b.t)||ordOf(a.t)-ordOf(b.t));
  const title=taskViewMode==='matrix'?'Матрица Эйзенхауэра':taskViewMode==='calendar'?'Календарь задач':'Задачи';
  const content=taskViewMode==='matrix'?taskMatrixHTML(shown):taskViewMode==='calendar'?taskCalendarHTML(shown):taskListHTML(shown);
  return `<div class="pfilter">${chips}</div><section class="tv-panel"><h2>${title}</h2><div class="tv-toolbar"><div class="tv-segment" role="group" aria-label="Вид задач">${[['list','Список'],['matrix','Матрица'],['calendar','Календарь']].map(([id,label])=>`<button type="button" data-tv-mode="${id}" aria-pressed="${taskViewMode===id}">${label}</button>`).join('')}</div><label class="tv-search"><span class="sr-only">Поиск задач</span><input type="search" data-tv-search placeholder="Поиск задач" value="${esc(taskSearch)}"></label><label class="tv-filter"><span class="sr-only">Статус задач</span><select data-tv-status aria-label="Статус задач"><option value="open" ${taskStatusFilter==='open'?'selected':''}>Активные</option><option value="all" ${taskStatusFilter==='all'?'selected':''}>Все задачи</option><option value="done" ${taskStatusFilter==='done'?'selected':''}>Выполненные</option></select></label><label class="tv-date-filter"><span class="sr-only">Срок задачи</span><select data-tv-date-filter aria-label="Срок задачи"><option value="any" ${taskDateFilter==='any'?'selected':''}>Любой срок</option><option value="today" ${taskDateFilter==='today'?'selected':''}>Сегодня</option><option value="week" ${taskDateFilter==='week'?'selected':''}>В ближайшие 7 дней</option><option value="overdue" ${taskDateFilter==='overdue'?'selected':''}>Просрочено</option><option value="none" ${taskDateFilter==='none'?'selected':''}>Без срока</option></select></label></div>${content}</section>`;
 }
+let listDrag = null;
+document.addEventListener('dragstart', e=>{
+ const row=e.target.closest('tr[data-list-task]'); if(!row)return;
+ listDrag={pid:row.dataset.listPid,tid:row.dataset.listTask}; row.classList.add('tv-dragging'); e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',listDrag.tid);
+});
+document.addEventListener('dragover', e=>{
+ if(!listDrag)return; const row=e.target.closest('tr[data-list-task]'); if(!row)return;
+ e.preventDefault(); document.querySelectorAll('.tv-drop-before,.tv-drop-after').forEach(x=>x.classList.remove('tv-drop-before','tv-drop-after'));
+ if(row.dataset.listTask!==listDrag.tid || row.dataset.listPid!==listDrag.pid) row.classList.add(e.clientY < row.getBoundingClientRect().top+row.offsetHeight/2 ? 'tv-drop-before':'tv-drop-after');
+});
+document.addEventListener('drop', e=>{
+ if(!listDrag)return; const row=e.target.closest('tr[data-list-task]'); if(!row)return;
+ e.preventDefault(); const rows=[...row.parentElement.querySelectorAll('tr[data-list-task]')].filter(x=>!(x.dataset.listTask===listDrag.tid && x.dataset.listPid===listDrag.pid));
+ const target=rows.indexOf(row); if(target<0){listDrag=null;return;} const idx=target+(e.clientY < row.getBoundingClientRect().top+row.offsetHeight/2 ? 0:1);
+ const prev=idx>0?Number(rows[idx-1].dataset.listOrder):null, next=idx<rows.length?Number(rows[idx].dataset.listOrder):null;
+ const order=prev===null?next-86400000:next===null?prev+86400000:(prev+next)/2;
+ const moving=listDrag; listDrag=null; patchTask(moving.pid,moving.tid,{listOrder:order}); renderProjectsView();
+});
+document.addEventListener('dragend', ()=>{listDrag=null;document.querySelectorAll('.tv-dragging,.tv-drop-before,.tv-drop-after').forEach(x=>x.classList.remove('tv-dragging','tv-drop-before','tv-drop-after'));});
 document.addEventListener('click', e=>{
  const mode=e.target.closest('[data-tv-mode]');if(mode){taskViewMode=mode.dataset.tvMode;renderProjectsView();return;}
  const open=e.target.closest('[data-tv-open]');if(open){openTask(open.dataset.pid,open.dataset.tvOpen);return;}
