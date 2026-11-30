@@ -1146,6 +1146,40 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
  .lc-name{font-size:15px}
  .tboard .rlist li[data-tid] .rt{font-size:15px}
 }
+</style><style id="kitens-layout-refinement">
+/* Match Kitens proportions while retaining the dashboard's own navigation and data. */
+@media (min-width:861px){
+ .app{grid-template-columns:194px minmax(0,1fr)}
+ .side{box-sizing:border-box;width:172px;margin:12px 0 12px 12px;height:calc(100vh - 24px);padding:10px 5px}
+ .side .sbtn{min-height:38px;padding:8px 10px;font-size:14px;gap:9px}
+ .side .sbtn svg{width:16px;height:16px}
+ .content{padding:24px clamp(20px,1.75vw,28px) 48px}
+ .sales-heading>div:first-child{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+ .sales-heading>div:first-child p{margin:0;font-size:13px;font-weight:500}
+}
+.sales-plan{padding-top:10px}
+.sales-heading{gap:14px 20px;margin-bottom:18px}
+.sales-heading h1{font-weight:500}
+.sales-actions{gap:8px}
+.sales-actions .btn,.sales-actions select{height:38px;font-size:13px}
+.sales-metrics,.sales-box{padding:18px;margin-bottom:12px}
+.sales-metrics{gap:12px}
+.sales-metrics strong{font-size:28px;line-height:1.15}
+.sales-metrics span{font-size:13px}
+.sales-progress{height:5px}
+.sales-box h2{font-size:16px;margin:0 0 12px}
+.sales-box table th{font-size:12px;font-weight:500;text-transform:none;background:#f6f8f5}
+.sales-box table th,.sales-box table td{padding:9px 12px}
+.side .sbtn[aria-current]{box-shadow:inset 0 1px rgba(255,255,255,.75)!important}
+.overview .ov-panel,.overview .ov-metric,.overview .card,.sales-metrics,.sales-box,.tboard>.rlist,.pi,.lcard{box-shadow:0 3px 15px rgba(8,20,22,.07)!important}
+.board .col header .pill{font-weight:600;line-height:1.3}
+.lcard .lc-name{line-height:1.35}
+@media(max-width:860px){
+ .sales-heading{align-items:flex-start}
+ .sales-heading>div:first-child p{margin:6px 0 0}
+ .sales-actions{width:100%}
+ .sales-actions .btn,.sales-actions select{width:auto;flex:1 1 145px}
+}
 </style></head>
 <body>
 <div id="login" hidden>
