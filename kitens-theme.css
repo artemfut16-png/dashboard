@@ -142,3 +142,31 @@ input.rc{border-radius:4px!important}
 .home-main>.monthly-finance{margin:0;min-width:0}.home-revenue{min-width:0}.home-revenue-plot{height:190px;position:relative;margin:20px 4px 0}.home-revenue-plot svg{width:100%;height:100%;overflow:visible}.home-revenue-point{position:absolute;transform:translate(-50%,-50%);width:20px;height:20px;padding:0;border:0;background:transparent;cursor:pointer}.home-revenue-point:before{content:"";position:absolute;inset:6px;border-radius:50%;background:#77a772}.home-revenue-point span{display:none;position:absolute;bottom:22px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#25342c;color:white;border-radius:6px;padding:7px 9px;font-size:13px;z-index:2}.home-revenue-point:hover span,.home-revenue-point:focus-visible span{display:block}.home-revenue-months{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;color:#718078;font-size:12px;text-align:center}.home-revenue-months span{min-width:0}@media(max-width:500px){.home-revenue-plot{height:150px}.home-revenue-months{font-size:10px}}
 
 .monthly-finance .funnel-group th{padding:19px 12px 9px!important;border-bottom:1px solid #dfe7dd!important;background:transparent!important;color:#42554a!important;text-align:left!important;font-size:14px!important;font-weight:650!important;letter-spacing:0!important;text-transform:none!important}.monthly-finance .funnel-group:first-child th{padding-top:10px!important}.monthly-finance .channel-table td[colspan="2"]{font-weight:500}
+
+/* Unified typography for the funnel and payment timeline */
+.home-main>.monthly-finance{background:#f9faf7!important;border:1px solid #e1e8df!important;border-radius:16px!important;padding:26px!important;color:#24322c!important}
+.home-main>.monthly-finance .card-h{align-items:center;margin-bottom:18px}
+.home-main>.monthly-finance .card-h h2{font-family:"Onest",Arial,sans-serif;font-size:20px!important;font-weight:600;line-height:1.3;letter-spacing:-.025em}
+.home-main>.monthly-finance .finance-table{font-family:"Onest",Arial,sans-serif;font-size:15px}
+.home-main>.monthly-finance .finance-table thead th{font-family:inherit;font-size:14px!important;font-weight:600;text-transform:none!important;letter-spacing:0;color:#63736a!important}
+.home-main>.monthly-finance .finance-table td{font-size:15px!important;line-height:1.45;padding:7px 12px!important;color:#34443a!important}
+.home-main>.monthly-finance .funnel-group th{font-family:inherit!important;font-size:15px!important;font-weight:600!important;color:#26382d!important;padding:21px 12px 9px!important}
+.sales-plan .combined-payments{background:#f9faf7!important;border:1px solid #e1e8df!important;border-radius:16px!important;padding:26px!important;margin:0 0 16px}
+.sales-plan .combined-payments .payplan{padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#24322c!important}
+.sales-plan .payplan .rb-h h2{font-family:"Onest",Arial,sans-serif;font-size:20px!important;font-weight:600;letter-spacing:-.025em;color:#24322c!important;margin:0 0 18px}
+.sales-plan .payplan .tl{border:1px solid #dfe7dd;border-radius:12px!important;overflow:auto;background:#fff!important}
+.sales-plan .payplan .tl-in,.sales-plan .payplan .tl-track,.sales-plan .payplan .tl-col,.sales-plan .payplan .tl-head{background:#fff!important;color:#304137!important;border-color:#e1e8df!important}
+.sales-plan .payplan .tl-col b{font-family:"Onest",Arial,sans-serif;font-size:14px;font-weight:600;color:#304137!important}
+.sales-plan .payplan .tl-head .tl-col,.sales-plan .payplan .tl-m{font-family:"Onest",Arial,sans-serif;font-size:13px;font-weight:600;color:#65756b!important}
+.sales-plan .payplan .tl-row{border-color:#e6ece4!important}
+.sales-plan .payplan .tl-g{background:#e2e9df!important}
+.sales-plan .payplan .tl-slot{background:#f0f6ed!important;border:1px solid #d6e5d1!important;border-left:3px solid #83ad7d!important;border-radius:12px!important;box-shadow:none!important;padding:6px 10px}
+.sales-plan .payplan .tl-slot:hover{background:#e6f1e2!important;border-color:#a1c99a!important}
+.sales-plan .payplan .tl-slot b{font-family:"Onest",Arial,sans-serif;color:#2c4632!important;font-size:14px}
+.sales-plan .payplan .tl-slot span{font-family:"Onest",Arial,sans-serif;color:#5d7163!important;font-size:12px}
+.sales-plan .payplan .tl-slot.over span{color:#9a6257!important}
+.sales-plan .payplan .tl-now{background:#91b58c!important;width:2px}
+.sales-plan .payplan .tl-now i{background:#e7f1e3!important;color:#36513b!important;font-family:"Onest",Arial,sans-serif;font-weight:600}
+.sales-plan .payplan .tl-track.empty::after{color:#829187!important}
+@media(max-width:850px){.home-main>.monthly-finance,.sales-plan .combined-payments{padding:20px!important}}
+@media(max-width:500px){.home-main>.monthly-finance .card-h h2,.sales-plan .payplan .rb-h h2{font-size:18px!important}}
