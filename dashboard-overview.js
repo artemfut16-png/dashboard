@@ -199,18 +199,9 @@ function projectRegister(){
  const nowMonth = new Date().getFullYear() === YEAR ? new Date().getMonth() : 11;
  return `<div class="project-register"><div class="scroll">${projTable(projectsList, projectsList.map(projStats), nowMonth)}</div></div>`;
 }
-function overviewRevenue(month,index){
- if(!channelPreview)return financeCalculated(month || {}).totalRevenue;
- const read=(channel,id)=>{const saved=localStorage.getItem(previewKey(channel,id,index));return saved===null?null:JSON.parse(saved);};
- const values=reportChannels.flatMap(([channel])=>[read(channel,'trialRevenue'),read(channel,'newRevenue')]);
- const shared=localStorage.getItem(previewKey('shared','baseRevenue',index)), baseSaved=localStorage.getItem(previewKey('base','baseRevenue',index));
- const base=shared!==null?JSON.parse(shared):baseSaved!==null?JSON.parse(baseSaved):(month?.manualFinance?.baseRevenue ?? null);
- values.push(base);
- return values.some(value=>value!=null)?values.reduce((sum,value)=>sum+(Number(value)||0),0):null;
-}
 function revenueChartHTML(){
- const raw=months(), points=MON_FULL.map((name,i)=>({name,i,value:overviewRevenue(raw[i]||{},i)})).filter(p=>p.value!=null);
- if(!points.length)return '<p class="home-empty">Пока нет данных о выручке</p>';
+ const points=effMonths().map(calc).map((month,i)=>({name:MON_FULL[i],i,value:month.net,has:month.has})).filter(p=>p.has);
+ if(!points.length)return '<p class="home-empty">Пока нет данных о прибыли</p>';
  const min=Math.min(0,...points.map(p=>p.value)),max=Math.max(1,...points.map(p=>p.value)),y=v=>86-(v-min)/(max-min)*68;
  const xy=points.map(p=>[4+p.i*8.35,y(p.value)]);
  return `<div class="home-revenue-plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${smoothPath(xy)}" fill="none" stroke="#77a772" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>${points.map(p=>`<button type="button" class="home-revenue-point" style="left:${4+p.i*8.35}%;top:${y(p.value)}%" aria-label="${esc(p.name)}: ${esc(rub(p.value))}"><span>${esc(p.name)}: ${esc(rub(p.value))}</span></button>`).join('')}</div><div class="home-revenue-months">${MON.map(name=>`<span>${esc(name)}</span>`).join('')}</div>`;
