@@ -175,3 +175,16 @@ input.rc{border-radius:4px!important}
 
 .sales-plan .sales-fact h2,.sales-plan .payplan .rb-h h2{font-family:"Onest",Arial,sans-serif;font-size:20px!important;font-weight:600;line-height:1.3;letter-spacing:-.025em;color:#24322c!important;margin:0 0 18px}
 @media(max-width:500px){.sales-plan .sales-fact h2,.sales-plan .payplan .rb-h h2{font-size:18px!important}}
+
+/* Align the payment schedule with the sales fact table */
+.sales-plan .combined-payments{background:#fff!important;padding:18px!important;margin-bottom:12px}
+.sales-plan .payplan .tl{border:0!important;border-radius:0!important;background:#fff!important}
+.sales-plan .payplan .tl-head,.sales-plan .payplan .tl-head .tl-col,.sales-plan .payplan .tl-head .tl-axis{background:#f6f8f5!important}
+.sales-plan .payplan .tl-head{border-bottom:1px solid #e1e6e1!important}
+.sales-plan .payplan .tl-head .tl-col,.sales-plan .payplan .tl-m{font-size:13px;font-weight:500;color:#68776d!important}
+.sales-plan .payplan .tl-col{border-right:0!important}
+.sales-plan .payplan .tl-m{border-left:0!important}
+.sales-plan .payplan .tl-g{display:none!important}
+.sales-plan .payplan .tl-row{border-bottom:1px solid #e5e9e5!important}
+.sales-plan .payplan .tl-col b{font-size:14px;font-weight:400;color:#34443a!important}
+@media(max-width:850px){.sales-plan .combined-payments{padding:18px!important}}
