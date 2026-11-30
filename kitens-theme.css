@@ -112,3 +112,24 @@ input.rc{border-radius:4px!important}
 #gcal .gc-date{color:#293e31}
 #gcal .gc-date:hover{background:#edf6e9}
 #gcal .gc-date.sel{background:#d8edbc;color:#243c29}
+
+/* Контраст текста и состояний в светлой теме */
+.overview .ov-task{color:#293b30;background:#fff;border-bottom:1px solid #dce7dc;padding:14px 12px}
+.overview .ov-task b{color:#26382d;font-weight:600}
+.overview .ov-task small,.overview .ov-task time{color:#687a6f}
+.overview .ov-task:hover,.overview .ov-task:focus-visible{background:#eff6eb;color:#26382d}
+.overview .ov-task:hover b,.overview .ov-task:focus-visible b{color:#26382d}
+.overview .ov-metric small,.overview .ov-note,.overview .ov-panel-head>span{color:#667a6c}
+.overview .tl-col b{color:#293d31!important}
+.overview .tl-col span,.overview .tl-slot span,.overview .tl-slot.over span,
+.overview .tl-track.empty::after{color:#65786a!important}
+.overview .dt th.cur,.overview .project-register th.cur{color:#314b38!important}
+.overview .ov-track{background:#edf4eb;border-color:#cfddcd}
+.overview .ov-tooltip,.profit-tooltip,.metric-month-tooltip{background:#f8fbf6!important;color:#293d31!important;border-color:#cbd9ce!important}
+#gcal .gc-icon,#gcal .gc-month small{color:#42594a!important}
+#gcal .gc-icon:hover{background:#e9f3e4!important;color:#273d2c!important}
+#gcal .gc-icon svg{stroke:currentColor}
+.monthly-finance .month-switch button{color:#42594a!important}
+.monthly-finance .month-switch button:hover{background:#e9f3e4!important}
+.agenda-event:hover,.cal-grid button:hover{background:#edf5e9;color:#263b2d}
+.dash-dropdown-option:focus-visible{background:#eaf4e4!important;color:#263b2d!important}
