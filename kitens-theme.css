@@ -172,3 +172,6 @@ input.rc{border-radius:4px!important}
 @media(max-width:500px){.home-main>.monthly-finance .card-h h2,.sales-plan .payplan .rb-h h2{font-size:18px!important}}
 
 .sales-plan .payplan .tl-g.w{display:none!important}
+
+.sales-plan .sales-fact h2,.sales-plan .payplan .rb-h h2{font-family:"Onest",Arial,sans-serif;font-size:20px!important;font-weight:600;line-height:1.3;letter-spacing:-.025em;color:#24322c!important;margin:0 0 18px}
+@media(max-width:500px){.sales-plan .sales-fact h2,.sales-plan .payplan .rb-h h2{font-size:18px!important}}
