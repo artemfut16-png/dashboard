@@ -2879,60 +2879,21 @@ const isoDate = v => { const [y, m, d] = v.split('-').map(Number); return new Da
 const dateISO = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 let paySel = null, payR = {start: new Date(), n: 120};
 function payPlanHTML(srcs){
-  const items = srcs.filter(x => projects.has(x.pid) && projects.get(x.pid).status !== 'trial').map(x => ({...x, p: projects.get(x.pid)}));
-  const dated = items.filter(x => x.p.payDate);
-  const now = new Date(), t0 = dayStart(0);
-  let start = new Date(now.getFullYear(), now.getMonth(), 1), end = new Date(now.getFullYear(), now.getMonth() + 4, 1);
-  dated.forEach(x => {
-    const d = isoDate(x.p.payDate);
-    if (d < start) start = new Date(d.getFullYear(), d.getMonth(), 1);
-    if (d.getTime() + 25 * 864e5 > end.getTime()) end = new Date(d.getFullYear(), d.getMonth() + 2, 1);
-  });
-  const n = Math.round((end - start) / 864e5);
-  payR = {start, n};
-  const frac = d => Math.round((d - start) / 864e5) / n;
-  const pct = f => (f * 100).toFixed(3) + '%';
-  // month markers and week lines
-  let axis = '', grid = '';
-  for (let m = new Date(start); m < end; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)){
-    axis += `<div class="tl-m" style="left:${pct(frac(m))}">${MON_FULL[m.getMonth()]}${m.getFullYear() !== now.getFullYear() ? ' ' + m.getFullYear() : ''}</div>`;
-    grid += `<div class="tl-g" style="left:${pct(frac(m))}"></div>`;
-    const nextMonth = new Date(m.getFullYear(), m.getMonth() + 1, 1);
-    for (let part = 1; part < 4; part++){
-      const position = frac(m) + (frac(nextMonth) - frac(m)) * part / 4;
-      grid += `<div class="tl-g w" style="left:${pct(position)}"></div>`;
-    }
-  }
-  const rows = items.sort((a,b)=>(a.p.payDate || "9999").localeCompare(b.p.payDate || "9999")).map(x => {
-    const p = x.p;
-    let slot = '';
-    if (p.payDate){
-      const d = isoDate(p.payDate), days = Math.round((d.getTime() - t0) / 864e5);
-      const when = days < 0 ? 'просрочено ' + (-days) + ' дн.' : days === 0 ? 'сегодня' : days === 1 ? 'завтра' : 'через ' + days + ' дн.';
-      slot = `<button type="button" class="tl-slot${paySel === p.id ? ' sel' : ''}${days < 0 ? ' over' : ''}" data-payslot="${esc(p.id)}" style="left:${pct(frac(d))}" title="Перетащите, чтобы перенести дату. Нажмите, чтобы отметить оплату."><b>${p.check ? rub(p.check) : 'Оплата'}</b><span class="tl-d">${d.getDate()} ${MON_GEN[d.getMonth()]} · ${when}</span></button>`;
-    }
-    return `<div class="tl-row" style="--pc:${x.color}"><div class="tl-col"><b title="${esc(p.name)}">${esc(p.name)}</b></div><div class="tl-track${p.payDate ? '' : ' empty'}" data-paytrack="${esc(p.id)}">${grid}${slot}</div></div>`;
-  }).join('');
-  const total = dated.reduce((a, x) => a + (x.p.check || 0), 0);
-  const byMonth = {};
-  dated.forEach(x => { const k = x.p.payDate.slice(0, 7); byMonth[k] = (byMonth[k] || 0) + (x.p.check || 0); });
-  const chips = Object.keys(byMonth).sort().map(k => `<span class="pp-chip">${MON_FULL[+k.slice(5) - 1]}<b>${rub(byMonth[k])}</b></span>`).join('');
-  const sel = paySel && items.find(x => x.pid === paySel && x.p.payDate);
-  const bar = sel ? (() => { const p = sel.p, d = isoDate(p.payDate);
-    return `<div class="tl-bar" style="--pc:${sel.color}"><span><b>${esc(p.name)}</b> · ${d.getDate()} ${MON_GEN[d.getMonth()]} · ${p.check ? rub(p.check) : 'сумма не указана'}</span>
-      <input type="date" value="${esc(p.payDate)}" data-paydate="${esc(p.id)}" aria-label="Дата оплаты">
-      <button class="btn primary" type="button" data-paid-yes="${esc(p.id)}">Оплачено</button>
-      <button class="btn" type="button" data-payclear="${esc(p.id)}">Убрать дату</button></div>`; })() : '';
+  const items = srcs.filter(x => projects.has(x.pid) && projects.get(x.pid).status !== 'trial').map(x => projects.get(x.pid));
+  const today = todayISO();
+  const dated = items.filter(p => p.payDate).sort((a,b) => a.payDate.localeCompare(b.payDate));
+  const unscheduled = items.filter(p => !p.payDate);
   return `<section class="payplan">
-    <div class="rb-h"><h2>График оплат</h2></div>
-    ${dated.length ? '' : '<p class="rb-sub">Назначьте дату следующей оплаты по каждому проекту.</p>'}
-    <div class="tl" style="--n:${n}"><div class="tl-in">
-      <div class="tl-head"><div class="tl-col">Проекты</div><div class="tl-axis">${axis}</div></div>
-      ${rows || '<div class="tl-row"><div class="tl-col"><span>Нет проектов в работе</span></div><div class="tl-track"></div></div>'}
-      <div class="tl-now" style="--f:${frac(new Date(t0)).toFixed(5)}"><i>Сегодня: ${now.getDate()} ${MON_GEN[now.getMonth()]}</i></div>
-    </div></div>
+    <div class="rb-h"><h2>Ожидаемые оплаты</h2></div>
+    <div class="home-pay-list payment-list">${dated.map(p => `<button type="button" class="home-row payment-row" data-open-payment="${esc(p.id)}" aria-label="Открыть оплату: ${esc(p.name || 'Без названия')}"><span><b>${esc(p.name || 'Без названия')}</b><small>${esc(dayTitle(p.payDate))}${p.payDate < today ? ' · Просрочено' : ''}</small></span><strong>${p.check != null && p.check !== '' ? rub(p.check) : 'Сумма не указана'}</strong></button>`).join('') || '<p class="home-empty">Запланированных оплат нет</p>'}</div>
+    ${unscheduled.length ? `<details class="payment-unscheduled"><summary>Без даты (${unscheduled.length})</summary>${unscheduled.map(p => `<div class="home-row"><span><b>${esc(p.name || 'Без названия')}</b><small>Дата оплаты не указана</small></span><input type="date" aria-label="Дата оплаты: ${esc(p.name || 'Без названия')}" data-paydate="${esc(p.id)}"></div>`).join('')}</details>` : ''}
   </section>`;
 }
+document.addEventListener('click', e => {
+  const row = e.target.closest && e.target.closest('[data-open-payment]');
+  if (row) openPay(row.dataset.openPayment);
+});
+
 function rerenderPay(){
   const el = view === 'salesplan' && document.querySelector('#v-salesplan .payplan');
   if (el){ const sl = el.querySelector('.tl')?.scrollLeft || 0; el.outerHTML = payPlanHTML(sources()); const tl = document.querySelector('#v-salesplan .payplan .tl'); if (tl) tl.scrollLeft = sl; }
@@ -3798,6 +3759,8 @@ function renderSalesPlan(){
  if(!db || !dashLoaded.proj || !salesGoalsLoaded){el.innerHTML='<div class="empty-state">Загружаем план продаж…</div>';return;}
  const rows=salesActual(salesMonth), fact=rows.reduce((sum,row)=>sum+row.amount,0);
  const goal=salesGoals[salesMonth] ?? null, ratio=goal>0?fact/goal:null;
+ const monthKey=YEAR+'-'+pad(salesMonth+1);
+ const expected=projList().filter(p=>p.status!=='gone' && p.status!=='trial' && p.payDate && p.payDate.slice(0,7)===monthKey).reduce((sum,p)=>sum+(Number(p.check)||0),0);
  const options=MON_FULL.map((m,i)=>`<option value="${i}" ${salesMonth===i?'selected':''}>${m} ${YEAR}</option>`).join('');
  const max=Math.max(1,...MON_FULL.flatMap((_,i)=>[salesGoals[i]||0,salesActual(i).reduce((n,row)=>n+row.amount,0)]));
  const graph=salesChart?`<section class="sales-box"><h2>План и факт за ${YEAR} год</h2><div class="sales-bars">${MON_FULL.map((m,i)=>{
@@ -3806,6 +3769,7 @@ function renderSalesPlan(){
  }).join('')}</div><p>Светлый — план · серый — факт</p></section>`:'';
  el.innerHTML=`<div class="sales-plan"><header class="sales-heading"><div><h1>План продаж</h1><p>${MON_FULL[salesMonth]} ${YEAR} · Оплаты по проектам</p></div><div class="sales-actions"><button class="btn" data-sales-chart>${salesChart?'Скрыть график':'График план–факт'}</button><select aria-label="Месяц плана" data-sales-month>${options}</select><button class="btn" data-sales-goal>Изменить цель</button></div></header>
  <div class="sales-metrics"><div><strong>${goal==null?'—':rub(goal)}</strong><span>Цель</span></div><div><strong>${rub(fact)}</strong><span>Факт</span></div><div><strong>${ratio==null?'—':Math.round(ratio*100)+'%'}</strong><span>Выполнение</span></div><div><strong>${goal==null?'—':rub(Math.max(0,goal-fact))}</strong><span>Осталось</span></div><div class="sales-progress"><span style="width:${ratio==null?0:Math.min(100,ratio*100)}%"></span></div></div>
+ <section class="sales-box payment-summary"><h2>Оплаты за месяц</h2><div class="payment-summary-grid"><div><strong>${rub(expected)}</strong><span>Ожидаем по датам</span></div><div><strong>${rub(fact)}</strong><span>Получено за месяц</span></div></div></section>
  ${graph}<section class="sales-box sales-fact"><h2>Что вошло в факт</h2><div class="scroll"><table><thead><tr><th>Проект</th><th>Месяц оплаты</th><th>Сумма</th><th>Статус проекта</th></tr></thead><tbody>${rows.map(({project:p,amount})=>`<tr><td>${esc(p.name||'Без названия')}</td><td>${MON_FULL[salesMonth]} ${YEAR}</td><td>${rub(amount)}</td><td>${p.status==='gone'?'Ушел':p.status==='trial'?'Тест-драйв':'В работе'}</td></tr>`).join('')||'<tr><td colspan="4">За этот месяц пока нет оплат по проектам</td></tr>'}</tbody></table></div></section><section class="card combined-payments" id="sales-payment-plan">${payPlanHTML(sources())}</section></div>`;
 }
 document.addEventListener('change',e=>{if(e.target.matches('[data-sales-month]')){salesMonth=Number(e.target.value);renderSalesPlan();}});

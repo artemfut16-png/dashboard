@@ -188,3 +188,5 @@ input.rc{border-radius:4px!important}
 .sales-plan .payplan .tl-row{border-bottom:1px solid #e5e9e5!important}
 .sales-plan .payplan .tl-col b{font-size:14px;font-weight:400;color:#34443a!important}
 @media(max-width:850px){.sales-plan .combined-payments{padding:18px!important}}
+
+.payment-row{cursor:pointer}.payment-row:hover{background:#f5f8f4}.payment-row:focus-visible{outline:2px solid #6d9470;outline-offset:2px}.payment-unscheduled{margin-top:20px;color:#596b61}.payment-unscheduled summary{cursor:pointer}.payment-unscheduled input{max-width:170px;padding:7px;border:1px solid #dce2dc;border-radius:6px;background:#fff;color:#24322c}.payment-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.payment-summary-grid strong,.payment-summary-grid span{display:block}.payment-summary-grid strong{font-size:23px}.payment-summary-grid span{margin-top:6px;color:#718078;font-size:14px}
