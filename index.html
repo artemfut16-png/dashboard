@@ -2928,7 +2928,7 @@ function paymentGanttHTML(items){
  const monthWidth=112, months=(end.getFullYear()-start.getFullYear())*12+end.getMonth()-start.getMonth(), width=months*monthWidth;
  const position=d=>{const index=(d.getFullYear()-start.getFullYear())*12+d.getMonth()-start.getMonth();return (index+(d.getDate()-1)/new Date(d.getFullYear(),d.getMonth()+1,0).getDate())*monthWidth;};
  const monthDates=Array.from({length:months},(_,i)=>new Date(start.getFullYear(),start.getMonth()+i,1));
- const axis=monthDates.map((d,i)=>`<div class="payment-month" style="left:${i*monthWidth}px;width:${monthWidth}px">${MON_FULL[d.getMonth()]} ${d.getFullYear()}</div>`).join('');
+ const axis=monthDates.map((d,i)=>`<div class="payment-month" data-payment-month="${d.getFullYear()}-${pad(d.getMonth()+1)}" style="left:${i*monthWidth}px;width:${monthWidth}px">${MON_FULL[d.getMonth()]} ${d.getFullYear()}</div>`).join('');
  const grid=monthDates.map((d,i)=>`<div class="payment-grid" style="left:${i*monthWidth}px"></div>`).join('');
  const groups=new Map();
  items.forEach(item=>{const key=item.project.id;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item);});
@@ -3884,6 +3884,9 @@ function renderSalesPlan(){
 
  <section class="receipts-cards" aria-label="Поступления за месяц"><div class="receipts-received"><span>Получено</span><strong>${rub(fact)}</strong><small>По месяцу поступления</small></div><div><span>Ожидаем</span><strong>${rub(expected)}</strong><small>Открытые платежи по плану</small></div></section>
  ${graph}${paymentActualHTML(salesMonth)}<section class="card combined-payments" id="sales-payment-plan">${payPlanHTML(sources())}</section><section class="sales-box" id="sales-project-register"><h2>Оплаты по проектам и LTV</h2><div class="scroll">${projTable(projList(),projList().map(projStats),salesMonth)}</div></section></div>`;
+ const timeline=el.querySelector('.payment-timeline');
+ const selected=timeline?.querySelector('[data-payment-month="'+YEAR+'-'+pad(salesMonth+1)+'"]');
+ if(selected) timeline.scrollLeft=Math.max(0,selected.offsetLeft-112);
 }
 document.addEventListener('change',e=>{if(e.target.matches('[data-sales-month]')){salesMonth=Number(e.target.value);renderSalesPlan();}});
 document.addEventListener('click',async e=>{
