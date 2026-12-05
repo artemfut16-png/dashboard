@@ -2957,14 +2957,16 @@ window.addEventListener('resize',preparePaymentTimelines);
 function paymentGanttHTML(items){
  const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),1),end=new Date(now.getFullYear(),now.getMonth()+3,1),months=3;
  items=items.filter(x=>{const d=isoDate(x.date);return d>=start&&d<end;});
- if(!items.length)return '<p class="home-empty">Нет ожидаемых оплат на ближайшие три месяца</p>';
+ const activeProjects=projList().filter(p=>p.status!=='gone'&&p.status!=='trial');
+ if(!activeProjects.length)return '<p class="home-empty">Нет проектов в работе</p>';
  const position=d=>{const index=(d.getFullYear()-start.getFullYear())*12+d.getMonth()-start.getMonth();return (index+(d.getDate()-1)/new Date(d.getFullYear(),d.getMonth()+1,0).getDate())/months*100;};
  const monthDates=Array.from({length:months},(_,i)=>new Date(start.getFullYear(),start.getMonth()+i,1));
  const axis=monthDates.map((d,i)=>`<div class="payment-month" style="left:${i*100/months}%;width:${100/months}%">${MON_FULL[d.getMonth()]} ${d.getFullYear()}</div>`).join('');
  const grid=monthDates.map((d,i)=>`<div class="payment-grid" style="left:${i*100/months}%"></div>`).join('');
- const groups=new Map();
- items.forEach(item=>{const key=item.project.id;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item);});
- const rows=[...groups.values()].map(group=>{
+ const groups=new Map(activeProjects.map(project=>[project.id,[]]));
+ items.forEach(item=>{const group=groups.get(item.project.id);if(group)group.push(item);});
+ const rows=activeProjects.map(p=>{
+  const group=groups.get(p.id);
   const lanes=[];
   const slots=group.map(x=>{
    const pos=position(isoDate(x.date)),effective=Math.min(pos,100-154/660*100);let lane=lanes.findIndex(last=>effective-last>=162/660*100);
@@ -2972,7 +2974,6 @@ function paymentGanttHTML(items){
    const left=Math.max(0,Number(x.amount)-x.received),attr=x.legacy?`data-open-payment="${esc(x.project.id)}"`:`data-edit-plan="${esc(x.project.id)}" data-plan-id="${esc(x.id)}"`;
    return `<button type="button" class="payment-gantt-slot" ${attr} data-position="${pos}" style="left:min(${pos}%, calc(100% - 154px));top:${8+lane*80}px"><b>${x.amount?rub(left):'Сумма не указана'}</b><span class="payment-card-date">${isoDate(x.date).getDate()} ${esc(MON_GEN[isoDate(x.date).getMonth()])}</span><span class="payment-card-status ${x.date<todayISO()?'is-overdue':''}">${x.date<todayISO()?'Просрочено':x.date===todayISO()?'Сегодня':'Ожидается'}</span></button>`;
   }).join('');
-  const p=group[0].project;
   return `<div class="payment-timeline-row" style="height:${Math.max(88,lanes.length*80+8)}px"><div class="payment-project"><b title="${esc(p.name)}">${esc(p.name||'Без названия')}</b></div><div class="payment-track">${grid}${slots}</div></div>`;
  }).join('');
  const marker=`<div class="payment-today" style="left:calc(var(--project-width) + (100% - var(--project-width)) * ${position(now)/100})"></div>`;
