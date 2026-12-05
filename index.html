@@ -2933,6 +2933,27 @@ function openPaymentItems(){
   ...(Array.isArray(p.paymentPlans)?p.paymentPlans:[]).map(plan=>({project:p,...plan,received:(Array.isArray(p.paymentReceipts)?p.paymentReceipts:[]).filter(r=>r.planId===plan.id).reduce((n,r)=>n+(Number(r.amount)||0),0),legacy:false}))
  ]).sort((a,b)=>a.date.localeCompare(b.date));
 }
+const paymentTimelineObserver=typeof ResizeObserver==='function'?new ResizeObserver(entries=>entries.forEach(entry=>layoutPaymentTimeline(entry.target))):null;
+function layoutPaymentTimeline(timeline){
+ if(!timeline.isConnected)return;
+ timeline.querySelectorAll('.payment-timeline-row').forEach(row=>{
+  const track=row.querySelector('.payment-track'),width=track?.clientWidth||0;if(!width)return;
+  const lanes=[];
+  [...track.querySelectorAll('.payment-gantt-slot')].sort((a,b)=>Number(a.dataset.position)-Number(b.dataset.position)).forEach(slot=>{
+   const cardWidth=slot.offsetWidth||154,left=Math.min(Number(slot.dataset.position)*width/100,width-cardWidth);
+   let lane=lanes.findIndex(last=>left>=last+8);if(lane<0){lane=lanes.length;lanes.push(left+cardWidth);}else lanes[lane]=left+cardWidth;
+   slot.style.top=(8+lane*80)+'px';
+  });
+  row.style.height=Math.max(88,lanes.length*80+8)+'px';
+ });
+}
+function preparePaymentTimelines(){
+ document.querySelectorAll('.payment-timeline').forEach(timeline=>{
+  if(paymentTimelineObserver&&!timeline.dataset.resizeObserved){paymentTimelineObserver.observe(timeline);timeline.dataset.resizeObserved='1';}
+  layoutPaymentTimeline(timeline);
+ });
+}
+window.addEventListener('resize',preparePaymentTimelines);
 function paymentGanttHTML(items){
  const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),1),end=new Date(now.getFullYear(),now.getMonth()+3,1),months=3;
  items=items.filter(x=>{const d=isoDate(x.date);return d>=start&&d<end;});
@@ -2949,12 +2970,13 @@ function paymentGanttHTML(items){
    const pos=position(isoDate(x.date)),effective=Math.min(pos,100-154/660*100);let lane=lanes.findIndex(last=>effective-last>=162/660*100);
    if(lane<0){lane=lanes.length;lanes.push(effective);}else lanes[lane]=effective;
    const left=Math.max(0,Number(x.amount)-x.received),attr=x.legacy?`data-open-payment="${esc(x.project.id)}"`:`data-edit-plan="${esc(x.project.id)}" data-plan-id="${esc(x.id)}"`;
-   return `<button type="button" class="payment-gantt-slot" ${attr} style="left:min(${pos}%, calc(100% - 154px));top:${8+lane*80}px"><b>${x.amount?rub(left):'Сумма не указана'}</b><span class="payment-card-date">${isoDate(x.date).getDate()} ${esc(MON_GEN[isoDate(x.date).getMonth()])}</span><span class="payment-card-status ${x.date<todayISO()?'is-overdue':''}">${x.date<todayISO()?'Просрочено':x.date===todayISO()?'Сегодня':'Ожидается'}</span></button>`;
+   return `<button type="button" class="payment-gantt-slot" ${attr} data-position="${pos}" style="left:min(${pos}%, calc(100% - 154px));top:${8+lane*80}px"><b>${x.amount?rub(left):'Сумма не указана'}</b><span class="payment-card-date">${isoDate(x.date).getDate()} ${esc(MON_GEN[isoDate(x.date).getMonth()])}</span><span class="payment-card-status ${x.date<todayISO()?'is-overdue':''}">${x.date<todayISO()?'Просрочено':x.date===todayISO()?'Сегодня':'Ожидается'}</span></button>`;
   }).join('');
   const p=group[0].project;
   return `<div class="payment-timeline-row" style="height:${Math.max(88,lanes.length*80+8)}px"><div class="payment-project"><b title="${esc(p.name)}">${esc(p.name||'Без названия')}</b></div><div class="payment-track">${grid}${slots}</div></div>`;
  }).join('');
  const marker=`<div class="payment-today" style="left:calc(var(--project-width) + (100% - var(--project-width)) * ${position(now)/100})"></div>`;
+ requestAnimationFrame(preparePaymentTimelines);
  return `<div class="payment-timeline"><div class="payment-timeline-inner"><div class="payment-timeline-head"><div class="payment-project">Проекты</div><div class="payment-axis">${axis}</div></div>${rows}${marker}</div></div>`;
 }
 function payPlanHTML(srcs){
