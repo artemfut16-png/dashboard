@@ -46,7 +46,7 @@
 
   document.addEventListener('mousedown', event => {
     const select = event.target.closest('select');
-    if (select && !select.multiple && select.size <= 1 && !select.disabled) {
+    if (select && !select.closest('dialog[open]') && !select.multiple && select.size <= 1 && !select.disabled) {
       event.preventDefault();
       select.focus();
       openMenu(select);
@@ -54,7 +54,7 @@
   }, true);
   document.addEventListener('keydown', event => {
     const select = event.target.closest('select');
-    if (select && !select.multiple && select.size <= 1 && ['Enter', ' '].includes(event.key)) {
+    if (select && !select.closest('dialog[open]') && !select.multiple && select.size <= 1 && ['Enter', ' '].includes(event.key)) {
       event.preventDefault();
       openMenu(select);
       menu?.querySelector('[aria-selected="true"]')?.focus();
