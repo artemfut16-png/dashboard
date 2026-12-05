@@ -2965,6 +2965,8 @@ function paymentGanttHTML(items){
  const grid=monthDates.map((d,i)=>`<div class="payment-grid" style="left:${i*100/months}%"></div>`).join('');
  const groups=new Map(activeProjects.map(project=>[project.id,[]]));
  items.forEach(item=>{const group=groups.get(item.project.id);if(group)group.push(item);});
+ for(const group of groups.values())group.sort((a,b)=>a.date.localeCompare(b.date));
+ activeProjects.sort((a,b)=>(groups.get(a.id)[0]?.date||'9999-12-31').localeCompare(groups.get(b.id)[0]?.date||'9999-12-31'));
  const rows=activeProjects.map(p=>{
   const group=groups.get(p.id);
   const lanes=[];
