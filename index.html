@@ -1396,6 +1396,14 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
   </div>
 </aside>
 
+<dialog id="planPaymentDialog" class="payment-dialog" aria-labelledby="planPaymentTitle">
+<form id="planPaymentForm">
+  <div class="payment-dialog-head"><h2 id="planPaymentTitle">Запланировать оплату</h2><button class="x" type="button" data-close-plan aria-label="Закрыть">×</button></div>
+  <div class="payment-dialog-body"><label>Проект<select name="project" required></select></label><label>Название части<input name="label" placeholder="Например, аванс" maxlength="120"></label><div class="payment-dialog-grid"><label>Плановая сумма, ₽<input name="amount" type="number" min="0.01" step="0.01" required placeholder="0,00"></label><label>Ожидаемая дата<input name="date" type="date" required></label></div></div>
+  <div class="payment-dialog-foot"><button type="button" class="btn" data-close-plan>Отмена</button><button type="submit" class="btn primary">Сохранить</button></div>
+</form></dialog>
+<dialog id="receiptDialog" class="payment-dialog" aria-labelledby="receiptTitle"><form id="receiptForm"><div class="payment-dialog-head"><h2 id="receiptTitle">Принять оплату</h2><button class="x" type="button" data-close-receipt aria-label="Закрыть">×</button></div><div class="payment-dialog-body"><p id="receiptDetails"></p><div class="payment-dialog-grid"><label>Поступило, ₽<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Дата поступления<input name="date" type="date" required></label></div></div><div class="payment-dialog-foot"><button type="button" class="btn" data-close-receipt>Отмена</button><button type="submit" class="btn primary">Сохранить</button></div></form></dialog>
+
 <aside id="pdrawer" hidden>
   <div class="scrim" id="pScrim"></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pTitle">
@@ -2878,20 +2886,73 @@ const WD = ['вс','пн','вт','ср','чт','пт','сб'];
 const isoDate = v => { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d); };
 const dateISO = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 let paySel = null, payR = {start: new Date(), n: 120};
-function payPlanHTML(srcs){
-  const items = srcs.filter(x => projects.has(x.pid) && projects.get(x.pid).status !== 'trial').map(x => projects.get(x.pid));
-  const today = todayISO();
-  const dated = items.filter(p => p.payDate).sort((a,b) => a.payDate.localeCompare(b.payDate));
-  const unscheduled = items.filter(p => !p.payDate);
-  return `<section class="payplan">
-    <div class="rb-h"><h2>Ожидаемые оплаты</h2></div>
-    <div class="home-pay-list payment-list">${dated.map(p => `<button type="button" class="home-row payment-row" data-open-payment="${esc(p.id)}" aria-label="Открыть оплату: ${esc(p.name || 'Без названия')}"><span><b>${esc(p.name || 'Без названия')}</b><small>${esc(dayTitle(p.payDate))}${p.payDate < today ? ' · Просрочено' : ''}</small></span><strong>${p.check != null && p.check !== '' ? rub(p.check) : 'Сумма не указана'}</strong></button>`).join('') || '<p class="home-empty">Запланированных оплат нет</p>'}</div>
-    ${unscheduled.length ? `<details class="payment-unscheduled"><summary>Без даты (${unscheduled.length})</summary>${unscheduled.map(p => `<div class="home-row"><span><b>${esc(p.name || 'Без названия')}</b><small>Дата оплаты не указана</small></span><input type="date" aria-label="Дата оплаты: ${esc(p.name || 'Без названия')}" data-paydate="${esc(p.id)}"></div>`).join('')}</details>` : ''}
-  </section>`;
+function openPaymentItems(){
+ return projList().filter(p=>p.status!=='gone' && p.status!=='trial').flatMap(p=>[
+  ...(p.payDate ? [{project:p,id:'',label:'',date:p.payDate,amount:Number(p.check)||0,received:0,legacy:true}] : []),
+  ...(Array.isArray(p.paymentPlans)?p.paymentPlans:[]).map(plan=>({project:p,...plan,received:(Array.isArray(p.paymentReceipts)?p.paymentReceipts:[]).filter(r=>r.planId===plan.id).reduce((n,r)=>n+(Number(r.amount)||0),0),legacy:false}))
+ ]).sort((a,b)=>a.date.localeCompare(b.date));
 }
-document.addEventListener('click', e => {
-  const row = e.target.closest && e.target.closest('[data-open-payment]');
-  if (row) openPay(row.dataset.openPayment);
+function payPlanHTML(srcs){
+ const monthKey=YEAR+'-'+pad(salesMonth+1), today=todayISO();
+ const items=openPaymentItems().filter(x=>x.date.slice(0,7)===monthKey);
+ const content=items.map(x=>{const left=Math.max(0,Number(x.amount)-x.received),status=left<=0?'Оплачено':x.received>0?'Частично оплачено':x.date<today?'Просрочено':'Ожидаем';
+ return `<tr><td><b>${esc(x.project.name||'Без названия')}</b>${x.label?`<small class="payment-part">${esc(x.label)}</small>`:''}</td><td>${esc(dayTitle(x.date))}</td><td>${x.amount?rub(x.amount):'—'}</td><td>${x.amount?rub(left):'—'}</td><td>${status}</td><td>${x.legacy?`<button class="btn" data-open-payment="${esc(x.project.id)}">Открыть</button>`:`${left>0?`<button class="btn" data-receive-plan="${esc(x.project.id)}" data-plan-id="${esc(x.id)}">Принять оплату</button>`:''} <button class="btn" data-edit-plan="${esc(x.project.id)}" data-plan-id="${esc(x.id)}">Изменить</button>`}</td></tr>`;}).join('');
+ return `<section class="payplan"><div class="rb-h"><h2>Платёжный календарь</h2></div><div class="scroll"><table class="payment-table"><thead><tr><th>Проект</th><th>Ожидаемая дата</th><th>План</th><th>Остаток</th><th>Состояние</th><th>Действия</th></tr></thead><tbody>${content||'<tr><td colspan="6">Нет запланированных оплат за месяц</td></tr>'}</tbody></table></div></section>`;
+}
+function paymentActualHTML(month){
+ const key=YEAR+'-'+pad(month+1), lines=[];
+ for(const p of projList()){
+  const receipts=(Array.isArray(p.paymentReceipts)?p.paymentReceipts:[]).filter(r=>r.date && r.date.slice(0,7)===key);
+  receipts.forEach(r=>lines.push({name:p.name,date:r.date,amount:Number(r.amount)||0,label:r.label||''}));
+  const previous=(Number((p.pay||[])[month])||0)-receipts.reduce((n,r)=>n+(Number(r.amount)||0),0);
+  if(previous>0.009) lines.push({name:p.name,date:'',amount:previous,label:'Ранее учтено за месяц'});
+ }
+ lines.sort((a,b)=>b.date.localeCompare(a.date));
+ return `<section class="sales-box sales-fact"><h2>Фактические оплаты</h2><div class="scroll"><table><thead><tr><th>Дата</th><th>Проект</th><th>Поступило</th></tr></thead><tbody>${lines.map(r=>`<tr><td>${r.date?esc(dayTitle(r.date)):'За месяц'}</td><td>${esc(r.name||'Без названия')}${r.label?`<small class="payment-part">${esc(r.label)}</small>`:''}</td><td>${rub(r.amount)}</td></tr>`).join('')||'<tr><td colspan="3">Нет поступлений за месяц</td></tr>'}</tbody></table></div></section>`;
+}
+let planEdit=null, receiptEdit=null, paymentBusy=false;
+function showPlanDialog(pid,planId){
+ const form=$('#planPaymentForm'), dlg=$('#planPaymentDialog');
+ const list=projList().filter(p=>p.status!=='gone' && p.status!=='trial');
+ form.reset(); form.elements.project.innerHTML=list.map(p=>`<option value="${esc(p.id)}">${esc(p.name||'Без названия')}</option>`).join('');
+ const project=pid&&projects.get(pid), plan=project&&(project.paymentPlans||[]).find(x=>x.id===planId);
+ planEdit=plan?{pid,planId}:null; form.elements.project.disabled=!!plan;
+ $('#planPaymentTitle').textContent=plan?'Изменить оплату':'Запланировать оплату';
+ if(plan){form.elements.project.value=pid;form.elements.label.value=plan.label||'';form.elements.amount.value=plan.amount;form.elements.date.value=plan.date;}
+ if(!list.length){toast('Сначала добавьте проект в работу',true);return;}
+ dlg.showModal();
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-schedule-payment]')) showPlanDialog();
+ const edit=e.target.closest('[data-edit-plan]'); if(edit) showPlanDialog(edit.dataset.editPlan,edit.dataset.planId);
+ const legacy=e.target.closest('[data-open-payment]'); if(legacy) openPay(legacy.dataset.openPayment);
+ if(e.target.closest('[data-close-plan]')) $('#planPaymentDialog').close();
+ if(e.target.closest('[data-close-receipt]')) $('#receiptDialog').close();
+ const receive=e.target.closest('[data-receive-plan]'); if(receive){
+  const p=projects.get(receive.dataset.receivePlan), plan=p&&(p.paymentPlans||[]).find(x=>x.id===receive.dataset.planId); if(!plan)return;
+  const received=(p.paymentReceipts||[]).filter(r=>r.planId===plan.id).reduce((n,r)=>n+Number(r.amount||0),0), left=Math.max(0,Number(plan.amount)-received);
+  receiptEdit={pid:p.id,planId:plan.id}; const f=$('#receiptForm'); f.reset(); f.elements.amount.value=left; f.elements.amount.max=left; f.elements.date.value=todayISO(); $('#receiptDetails').textContent=(p.name||'Без названия')+' · Осталось '+rub(left); $('#receiptDialog').showModal();
+ }
+});
+$('#planPaymentForm').addEventListener('submit',async e=>{
+ e.preventDefault(); if(paymentBusy)return; const f=e.currentTarget, pid=planEdit?planEdit.pid:f.elements.project.value, p=projects.get(pid); if(!p)return;
+ const amount=Number(f.elements.amount.value),date=f.elements.date.value,label=f.elements.label.value.trim();
+ if(!(amount>0)||!date || +date.slice(0,4)<2020){toast('Укажите сумму и дату оплаты',true);return;}
+ const plans=Array.isArray(p.paymentPlans)?[...p.paymentPlans]:[];
+ const received=planEdit?(p.paymentReceipts||[]).filter(r=>r.planId===planEdit.planId).reduce((n,r)=>n+Number(r.amount||0),0):0;
+ if(amount<received){toast('Сумма плана меньше уже полученной суммы',true);return;}
+ const plan={id:planEdit?planEdit.planId:'pay-'+crypto.randomUUID(),label,amount,date};
+ if(planEdit){const i=plans.findIndex(x=>x.id===plan.id);if(i<0){toast('Платёж не найден',true);return;}plans[i]=plan;}else plans.push(plan);
+ paymentBusy=true; try{await db.doc('projects/'+pid).update({paymentPlans:plans});projects.set(pid,{...projects.get(pid),paymentPlans:plans});$('#planPaymentDialog').close();dashRefresh();toast('Оплата запланирована');}catch(err){toast(errText(err),true);}finally{paymentBusy=false;}
+});
+$('#receiptForm').addEventListener('submit',async e=>{
+ e.preventDefault(); if(paymentBusy||!receiptEdit)return; const f=e.currentTarget,p=projects.get(receiptEdit.pid),plan=p&&(p.paymentPlans||[]).find(x=>x.id===receiptEdit.planId);if(!plan)return;
+ const amount=Number(f.elements.amount.value),date=f.elements.date.value,received=(p.paymentReceipts||[]).filter(r=>r.planId===plan.id).reduce((n,r)=>n+Number(r.amount||0),0);
+ if(!(amount>0)||amount>Number(plan.amount)-received+0.001||!date){toast('Проверьте сумму и дату поступления',true);return;}
+ if(Number(date.slice(0,4))!==YEAR){toast('Учёт поступлений доступен только за '+YEAR+' год',true);return;}
+ const receipts=[...(p.paymentReceipts||[]),{id:'receipt-'+crypto.randomUUID(),planId:plan.id,label:plan.label||'',date,amount}];
+ const pay=Array.from({length:12},(_,i)=>(p.pay||[])[i]??null),month=Number(date.slice(5,7))-1;pay[month]=(Number(pay[month])||0)+amount;
+ paymentBusy=true;try{await db.doc('projects/'+p.id).update({paymentReceipts:receipts,pay});projects.set(p.id,{...projects.get(p.id),paymentReceipts:receipts,pay});$('#receiptDialog').close();dashRefresh();toast('Поступление сохранено');}catch(err){toast(errText(err),true);}finally{paymentBusy=false;}
 });
 
 function rerenderPay(){
@@ -3760,17 +3821,17 @@ function renderSalesPlan(){
  const rows=salesActual(salesMonth), fact=rows.reduce((sum,row)=>sum+row.amount,0);
  const goal=salesGoals[salesMonth] ?? null, ratio=goal>0?fact/goal:null;
  const monthKey=YEAR+'-'+pad(salesMonth+1);
- const expected=projList().filter(p=>p.status!=='gone' && p.status!=='trial' && p.payDate && p.payDate.slice(0,7)===monthKey).reduce((sum,p)=>sum+(Number(p.check)||0),0);
+ const expected=openPaymentItems().filter(x=>x.date.slice(0,7)===monthKey).reduce((sum,x)=>sum+Math.max(0,Number(x.amount)-x.received),0);
  const options=MON_FULL.map((m,i)=>`<option value="${i}" ${salesMonth===i?'selected':''}>${m} ${YEAR}</option>`).join('');
  const max=Math.max(1,...MON_FULL.flatMap((_,i)=>[salesGoals[i]||0,salesActual(i).reduce((n,row)=>n+row.amount,0)]));
  const graph=salesChart?`<section class="sales-box"><h2>План и факт за ${YEAR} год</h2><div class="sales-bars">${MON_FULL.map((m,i)=>{
  const v=salesActual(i).reduce((n,row)=>n+row.amount,0),g=salesGoals[i]||0;
  return `<div class="sales-bar-col"><div class="sales-bar-pair"><span style="height:${g/max*100}%" title="План: ${rub(g)}"></span><span style="height:${v/max*100}%" title="Факт: ${rub(v)}"></span></div><small>${m.slice(0,3)}</small></div>`;
  }).join('')}</div><p>Светлый — план · серый — факт</p></section>`:'';
- el.innerHTML=`<div class="sales-plan"><header class="sales-heading"><div><h1>План продаж</h1><p>${MON_FULL[salesMonth]} ${YEAR} · Оплаты по проектам</p></div><div class="sales-actions"><button class="btn" data-sales-chart>${salesChart?'Скрыть график':'График план–факт'}</button><select aria-label="Месяц плана" data-sales-month>${options}</select><button class="btn" data-sales-goal>Изменить цель</button></div></header>
+ el.innerHTML=`<div class="sales-plan"><header class="sales-heading"><div><h1>План продаж</h1><p>${MON_FULL[salesMonth]} ${YEAR} · Оплаты по проектам</p></div><div class="sales-actions"><button class="btn primary" data-schedule-payment>＋ Запланировать оплату</button><button class="btn" data-sales-chart>${salesChart?'Скрыть график':'График план–факт'}</button><select aria-label="Месяц плана" data-sales-month>${options}</select><button class="btn" data-sales-goal>Изменить цель</button></div></header>
  <div class="sales-metrics"><div><strong>${goal==null?'—':rub(goal)}</strong><span>Цель</span></div><div><strong>${rub(fact)}</strong><span>Факт</span></div><div><strong>${ratio==null?'—':Math.round(ratio*100)+'%'}</strong><span>Выполнение</span></div><div><strong>${goal==null?'—':rub(Math.max(0,goal-fact))}</strong><span>Осталось</span></div><div class="sales-progress"><span style="width:${ratio==null?0:Math.min(100,ratio*100)}%"></span></div></div>
  <section class="sales-box payment-summary"><h2>Оплаты за месяц</h2><div class="payment-summary-grid"><div><strong>${rub(expected)}</strong><span>Ожидаем по датам</span></div><div><strong>${rub(fact)}</strong><span>Получено за месяц</span></div></div></section>
- ${graph}<section class="sales-box sales-fact"><h2>Что вошло в факт</h2><div class="scroll"><table><thead><tr><th>Проект</th><th>Месяц оплаты</th><th>Сумма</th><th>Статус проекта</th></tr></thead><tbody>${rows.map(({project:p,amount})=>`<tr><td>${esc(p.name||'Без названия')}</td><td>${MON_FULL[salesMonth]} ${YEAR}</td><td>${rub(amount)}</td><td>${p.status==='gone'?'Ушел':p.status==='trial'?'Тест-драйв':'В работе'}</td></tr>`).join('')||'<tr><td colspan="4">За этот месяц пока нет оплат по проектам</td></tr>'}</tbody></table></div></section><section class="card combined-payments" id="sales-payment-plan">${payPlanHTML(sources())}</section></div>`;
+ ${graph}<section class="card combined-payments" id="sales-payment-plan">${payPlanHTML(sources())}</section>${paymentActualHTML(salesMonth)}</div>`;
 }
 document.addEventListener('change',e=>{if(e.target.matches('[data-sales-month]')){salesMonth=Number(e.target.value);renderSalesPlan();}});
 document.addEventListener('click',async e=>{

@@ -216,7 +216,7 @@ function renderOverview(){
  const projectsList=projList(), active=projectsList.filter(p=>p.status!=='gone' && p.status!=='trial').length;
  const normalize=v=>String(v||'').trim().toLocaleLowerCase().replace(/ё/g,'е');
  const trials=projectsList.filter(p=>p.status==='trial').length + all().filter(l=>l.status==='td' && !projectsList.some(p=>p.status==='trial' && (p.leadId===l.id || (p.name && normalize(p.name)===normalize(l.company||l.name))))).length;
- const due=projectsList.filter(p=>p.status!=='gone' && p.status!=='trial' && p.payDate).sort((a,b)=>a.payDate.localeCompare(b.payDate));
+ const due=openPaymentItems().filter(x=>x.amount-x.received>0 || (x.legacy && !x.amount)).map(x=>({name:x.project.name,payDate:x.date,check:x.amount?Math.max(0,x.amount-x.received):null}));
  const goal=now.getFullYear()===YEAR ? salesGoals[month] : null;
  const fact=now.getFullYear()===YEAR ? salesActual(month).reduce((sum,row)=>sum+row.amount,0) : 0;
  const progress=goal>0 ? Math.min(100,Math.max(0,fact/goal*100)) : 0;
