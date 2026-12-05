@@ -2427,20 +2427,20 @@ function startEdit(td){
 }
 function commitEdit(raw){
   const ed = editing; editing = null;
-  if (!ed || ed.cancel){ renderDash(); return; }
+  if (!ed || ed.cancel){ dashRefresh(); return; }
   const td = ed.td;
   if (ed.kind === 'name'){
     const name = raw.trim();
     const p = projects.get(td.dataset.p);
     if (name && p && name !== p.name){ projects.set(p.id, {...p, name}); write(p.id, () => db.doc('projects/' + p.id).update({name})); }
-    renderDash(); return;
+    dashRefresh(); return;
   }
   const v = parseNum(raw);
-  if (v === undefined){ toast('Введите число, например 50000 или 50к', true); renderDash(); return; }
+  if (v === undefined){ toast('Введите число, например 50000 или 50к', true); dashRefresh(); return; }
   if (ed.kind === 'trialpay'){
     const lead=leads.get(td.dataset.p);
-    if (!lead || lead.status !== 'td'){ toast('Тест-драйв уже изменился, обновите страницу', true); renderDash(); return; }
-    if (v == null){ renderDash(); return; }
+    if (!lead || lead.status !== 'td'){ toast('Тест-драйв уже изменился, обновите страницу', true); dashRefresh(); return; }
+    if (v == null){ dashRefresh(); return; }
     const name=(lead.company || lead.name || 'Без названия').trim();
     const sameName = p => lead.company && String(p.name || '').trim().toLocaleLowerCase() === String(lead.company).trim().toLocaleLowerCase();
     const existing=[...projects.values()].find(p=>p.leadId===lead.id || sameName(p));
@@ -2455,7 +2455,7 @@ function commitEdit(raw){
       projects.set(id,{...doc,id});
       write(id,()=>db.doc('projects/'+id).set(doc));
     }
-    renderDash(); return;
+    dashRefresh(); return;
   }
   if (ed.kind === 'fin'){
     const i = +td.dataset.i, [g, k] = td.dataset.f.split('.');
@@ -2465,14 +2465,14 @@ function commitEdit(raw){
     fin = next;
     write('__fin', () => db.doc('dash/y' + YEAR).set({year: YEAR, months: next}));
   } else {
-    const p = projects.get(td.dataset.p); if (!p){ renderDash(); return; }
+    const p = projects.get(td.dataset.p); if (!p){ dashRefresh(); return; }
     let patch;
     if (ed.kind === 'check') patch = {check: v};
     else { const pay = Array.from({length: 12}, (_, i) => (p.pay || [])[i] ?? null); pay[+td.dataset.i] = v; patch = {pay}; }
     projects.set(p.id, {...p, ...patch});
     write(p.id, () => db.doc('projects/' + p.id).update(patch));
   }
-  renderDash();
+  dashRefresh();
 }
 const inProj = () => view === 'projects' || view === 'ptasks' || view === 'atasks' || view === 'alltasks' || view === 'tasks';
 function dashRefresh(){
@@ -2495,14 +2495,14 @@ document.addEventListener('change', e => {
   const status = select.value;
   const patch = {status, goneAt: status === 'gone' ? (p.goneAt || Date.now()) : null};
   projects.set(p.id, {...p, ...patch});
-  renderDash();
+  dashRefresh();
   write(p.id, () => db.doc('projects/' + p.id).update(patch));
 });
 document.addEventListener('click', e => {
-  if (view !== 'dash') return;
+  if (view !== 'dash' && view !== 'salesplan') return;
   const trial = e.target.closest('[data-trial-open]');
   if (trial){ openLead(trial.dataset.trialOpen); return; }
-  const td = e.target.closest('#v-dash td[data-edit]');
+  const td = e.target.closest('#v-dash td[data-edit], #sales-project-register td[data-edit]');
   if (td && !e.target.closest('input')){ startEdit(td); return; }
   const tg = e.target.closest('[data-toggle]');
   if (tg){
@@ -2516,8 +2516,8 @@ document.addEventListener('click', e => {
   if (del){
     const id = del.dataset.del;
     if (e.target.closest('.rowx')){ del.innerHTML = `<span class="confirm">Удалить? <button class="btn danger" data-delyes>Да</button><button class="btn" data-delno>Нет</button></span>`; return; }
-    if (e.target.closest('[data-delno]')){ renderDash(); return; }
-    if (e.target.closest('[data-delyes]')){ projects.delete(id); renderDash(); write(id, () => db.doc('projects/' + id).delete()).then(() => toast('Проект удалён')); return; }
+    if (e.target.closest('[data-delno]')){ dashRefresh(); return; }
+    if (e.target.closest('[data-delyes]')){ projects.delete(id); dashRefresh(); write(id, () => db.doc('projects/' + id).delete()).then(() => toast('Проект удалён')); return; }
   }
 });
 document.addEventListener('submit', e => {
@@ -3846,7 +3846,7 @@ function renderSalesPlan(){
  el.innerHTML=`<div class="sales-plan"><header class="sales-heading"><div><h1>План продаж</h1><p>${MON_FULL[salesMonth]} ${YEAR} · Оплаты по проектам</p></div><div class="sales-actions"><button class="btn primary" data-schedule-payment>＋ Запланировать оплату</button><button class="btn" data-sales-chart>${salesChart?'Скрыть график':'График план–факт'}</button><select aria-label="Месяц плана" data-sales-month>${options}</select><button class="btn" data-sales-goal>Изменить цель</button></div></header>
  <div class="sales-metrics"><div><strong>${goal==null?'—':rub(goal)}</strong><span>Цель</span></div><div><strong>${rub(fact)}</strong><span>Факт</span></div><div><strong>${rub(expected)}</strong><span>Ожидается</span></div><div><strong>${ratio==null?'—':Math.round(ratio*100)+'%'}</strong><span>Выполнение</span></div><div><strong>${goal==null?'—':rub(Math.max(0,goal-fact))}</strong><span>Осталось</span></div><div class="sales-progress"><span style="width:${ratio==null?0:Math.min(100,ratio*100)}%"></span></div></div>
 
- ${graph}${paymentActualHTML(salesMonth)}<section class="card combined-payments" id="sales-payment-plan">${payPlanHTML(sources())}</section></div>`;
+ ${graph}${paymentActualHTML(salesMonth)}<section class="card combined-payments" id="sales-payment-plan">${payPlanHTML(sources())}</section><section class="sales-box" id="sales-project-register"><h2>Оплаты по проектам и LTV</h2><div class="scroll">${projTable(projList(),projList().map(projStats),salesMonth)}</div></section></div>`;
 }
 document.addEventListener('change',e=>{if(e.target.matches('[data-sales-month]')){salesMonth=Number(e.target.value);renderSalesPlan();}});
 document.addEventListener('click',async e=>{
