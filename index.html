@@ -1348,7 +1348,7 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
         </div>
         <label class="full"><span id="eSrcLbl">К чему относится</span><select id="eSrc"></select></label>
         <label class="full">Исполнитель<input id="eAssignee" type="text" autocomplete="off" list="assigneeOptions" placeholder="Email сотрудника"><datalist id="assigneeOptions"></datalist></label>
-        <label>Дата и время<input type="hidden" id="eDue"><input type="hidden" id="eTime"><button type="button" class="pt-datebtn" id="eDateBtn" data-gc-edit><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg><span>Без даты</span></button></label>
+        <label>Дата и время<input type="hidden" id="eDue"><input type="hidden" id="eTime"><button type="button" class="pt-datebtn" id="eDateBtn" data-gc-edit><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg><span>Без даты</span></button><button type="button" class="task-clear-date" id="eClearDate" hidden>Удалить дату</button></label>
         <label>Повтор<select id="eRep"><option value="">Без повтора</option><option value="daily">Ежедневно</option><option value="weekly">Еженедельно</option><option value="monthly">Ежемесячно</option></select></label>
         <label class="full tcheck" hidden><input type="checkbox" id="eKey">Ключевая задача</label>
         <label class="full tcheck"><input type="checkbox" id="eDone">Выполнена</label>
@@ -1444,6 +1444,8 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
 .payplan .payment-gantt-slot .payment-card-status{display:flex;align-items:center;gap:4px;font-size:10px;line-height:1;color:#708579;margin:0;white-space:nowrap}
 .payplan .payment-card-status::before{content:"";width:5px;height:5px;border-radius:50%;background:#91aa91;flex:none}
 .payplan .payment-card-status.is-overdue{color:#aa6b5d}.payplan .payment-card-status.is-overdue::before{background:#bd8475}
+
+.task-clear-date{align-self:flex-start;border:0;background:transparent;padding:3px 0;color:#6b7b70;font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.task-clear-date:hover{color:#293d31}.task-clear-date[hidden]{display:none}
 </style>
 <aside id="pdrawer" hidden>
   <div class="scrim" id="pScrim"></div>
@@ -3547,6 +3549,7 @@ function renderTaskEditor(force){
   $('#eText').placeholder = isNew ? 'Что сделать' : '';
   set('#eText', t.text); set('#eAssignee', t.assignee || ''); set('#eDue', t.due || ''); set('#eTime', t.time || ''); set('#eRep', t.repeat || '');
   gcLabel($('#eDateBtn'), t.due || '', t.time || '', 'Без даты');
+  $('#eClearDate').hidden = !t.due && !t.time;
   renderSubEditor(t);
   $('#eKey').checked = !!t.key; $('#eDone').checked = !!t.done;
   $('#tComplete').hidden = isNew; $('#tComplete').textContent = t.done ? 'Вернуть в работу' : 'Выполнена';
@@ -3575,6 +3578,7 @@ document.addEventListener('change', e => {
   edAfter();
 });
 document.addEventListener('click', e => {
+  if (e.target.closest && e.target.closest('#eClearDate') && editT){ edPatch({due:'', time:'', repeat:'', bucket:'later'}); edAfter(); return; }
   if (e.target.closest && e.target.closest('[data-tfolder]') && editT){ askFolder(editT.pid); return; }
   if (e.target.id === 'tOk' && editT && editT.draft){ saveDraft(); return; }
   if (e.target.id === 'tScrim' || e.target.id === 'tClose' || e.target.id === 'tOk' || e.target.id === 'tCancel'){ closeTask(); return; }
@@ -3918,7 +3922,7 @@ function renderSalesPlan(){
  el.innerHTML=`<div class="sales-plan"><header class="sales-heading"><div><h1>План продаж</h1><p>${MON_FULL[salesMonth]} ${YEAR} · Оплаты по проектам</p></div><div class="sales-actions"><button class="btn primary" data-schedule-payment>＋ Запланировать оплату</button><select aria-label="Месяц плана" data-sales-month>${options}</select><button class="btn" data-sales-goal>Изменить цель</button></div></header>
  <div class="sales-metrics"><div><strong>${goal==null?'—':rub(goal)}</strong><span>Цель</span></div><div><strong>${rub(fact)}</strong><span>Факт</span></div><div><strong>${ratio==null?'—':Math.round(ratio*100)+'%'}</strong><span>Выполнение</span></div><div><strong>${goal==null?'—':rub(Math.max(0,goal-fact))}</strong><span>Осталось</span></div><div class="sales-progress"><span style="width:${ratio==null?0:Math.min(100,ratio*100)}%"></span></div></div>
 
- <section class="receipts-cards" aria-label="Поступления за месяц"><div class="receipts-received"><span>Получено</span><strong>${rub(fact)}</strong><small>По месяцу поступления</small></div><div><span>Ожидаем</span><strong>${rub(expected)}</strong><small>Открытые платежи по плану</small></div></section>
+ <section class="receipts-cards" aria-label="Поступления за месяц"><div class="receipts-received"><span>Получено</span><strong>${rub(fact)}</strong><small>По месяцу поступления</small></div><div><span>Ожидаем</span><strong>${rub(expected)}</strong><small>Неоплаченные платежи за ${MON_GEN[salesMonth]} ${YEAR}</small></div></section>
  ${graph}${paymentActualHTML(salesMonth)}<section class="card combined-payments" id="sales-payment-plan">${payPlanHTML(sources())}</section><section class="sales-box" id="sales-project-register"><h2>Оплаты по проектам и LTV</h2><div class="scroll">${projTable(projList(),projList().map(projStats),salesMonth)}</div></section></div>`;
 }
 document.addEventListener('change',e=>{if(e.target.matches('[data-sales-month]')){salesMonth=Number(e.target.value);renderSalesPlan();}});
