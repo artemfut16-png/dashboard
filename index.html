@@ -1404,7 +1404,26 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
 </form></dialog>
 <dialog id="receiptDialog" class="payment-dialog" aria-labelledby="receiptTitle"><form id="receiptForm"><div class="payment-dialog-head"><h2 id="receiptTitle">Принять оплату</h2><button class="x" type="button" data-close-receipt aria-label="Закрыть">×</button></div><div class="payment-dialog-body"><p id="receiptDetails"></p><div class="payment-dialog-grid"><label>Поступило, ₽<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Дата поступления<input name="date" type="date" required></label></div></div><div class="payment-dialog-foot"><button type="button" class="btn" data-close-receipt>Отмена</button><button type="submit" class="btn primary">Сохранить</button></div></form></dialog>
 
-<style>.sales-actions .btn[data-schedule-payment]{width:auto;min-width:220px;white-space:nowrap;padding:0 20px}@media(min-width:861px){.sales-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}.receipts-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 12px}.receipts-cards>div{background:#fff;border:1px solid #dce2dc;border-radius:14px;padding:22px;color:#24322c}.receipts-cards>div.receipts-received{background:#d9efbf}.receipts-cards span,.receipts-cards strong,.receipts-cards small{display:block}.receipts-cards span,.receipts-cards small{font-size:13px;color:#617166}.receipts-cards strong{font-size:28px;line-height:1.2;margin:12px 0}.receipts-cards small{margin-top:5px}@media(max-width:700px){.receipts-cards{grid-template-columns:1fr}}.payment-view-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.payment-gantt-slot{position:absolute;top:8px;transform:translateX(-1px);min-width:145px;max-width:180px;padding:8px 12px;border:1px solid #d6e0d4;border-left:3px solid #8eaf88;border-radius:12px;background:#eff5ed;color:#304536;text-align:left;cursor:pointer}.payment-gantt-slot b,.payment-gantt-slot span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.payment-gantt-slot span{font-size:12px;color:#66776a;margin-top:3px}.payplan .tl-track{position:relative}.payplan .tl-row{height:74px}</style>
+<style>.sales-actions .btn[data-schedule-payment]{width:auto;min-width:220px;white-space:nowrap;padding:0 20px}@media(min-width:861px){.sales-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}.receipts-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 12px}.receipts-cards>div{background:#fff;border:1px solid #dce2dc;border-radius:14px;padding:22px;color:#24322c}.receipts-cards>div.receipts-received{background:#d9efbf}.receipts-cards span,.receipts-cards strong,.receipts-cards small{display:block}.receipts-cards span,.receipts-cards small{font-size:13px;color:#617166}.receipts-cards strong{font-size:28px;line-height:1.2;margin:12px 0}.receipts-cards small{margin-top:5px}@media(max-width:700px){.receipts-cards{grid-template-columns:1fr}}.payment-view-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.payment-gantt-slot{position:absolute;top:8px;transform:translateX(-1px);min-width:145px;max-width:180px;padding:8px 12px;border:1px solid #d6e0d4;border-left:3px solid #8eaf88;border-radius:12px;background:#eff5ed;color:#304536;text-align:left;cursor:pointer}.payment-gantt-slot b,.payment-gantt-slot span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.payment-gantt-slot span{font-size:12px;color:#66776a;margin-top:3px}.payplan .tl-track{position:relative}.payplan .tl-row{height:74px}
+/* Timeline for pending payments */
+.payplan .payment-timeline{--project-width:190px;overflow-x:auto;border:1px solid #e3e9e3;border-radius:12px;background:#fff}
+.payplan .payment-timeline-inner{position:relative;width:max-content;min-width:100%}
+.payplan .payment-timeline-head,.payplan .payment-timeline-row{display:flex;position:relative}
+.payplan .payment-timeline-head{height:48px;background:#f6f8f5;border-bottom:1px solid #e3e9e3}
+.payplan .payment-timeline-row{min-height:74px;border-bottom:1px solid #edf0ed}
+.payplan .payment-timeline-row:last-child{border-bottom:0}
+.payplan .payment-project{position:sticky;left:0;z-index:3;flex:0 0 var(--project-width);width:var(--project-width);box-sizing:border-box;display:flex;align-items:center;padding:0 16px;background:#fff;border-right:1px solid #e3e9e3;color:#34453a;font-size:14px}
+.payplan .payment-timeline-head .payment-project{background:#f6f8f5;color:#6b7b70;font-size:13px;font-weight:600}
+.payplan .payment-project b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.payplan .payment-axis,.payplan .payment-track{position:relative;flex:none}
+.payplan .payment-month{position:absolute;top:0;bottom:0;display:flex;align-items:center;padding-left:12px;box-sizing:border-box;border-left:1px solid #e7ece7;color:#6b7b70;font-size:13px;font-weight:600;white-space:nowrap}
+.payplan .payment-grid{position:absolute;top:0;bottom:0;border-left:1px solid #eef2ee;pointer-events:none}
+.payplan .payment-gantt-slot{box-sizing:border-box;width:176px;min-width:0;max-width:none;height:56px;z-index:2;transform:none;padding:7px 10px;background:#f0f5ef;border:1px solid #dce8da;border-left:3px solid #91ae8d;border-radius:10px;font:inherit;color:#304536;box-shadow:none}
+.payplan .payment-gantt-slot:hover{background:#e5f0e2;border-color:#a9c1a4}
+.payplan .payment-gantt-slot b{font-size:14px}.payplan .payment-gantt-slot span{font-size:12px;margin-top:3px}
+.payplan .payment-today{position:absolute;top:48px;bottom:0;width:1px;background:#b9cbb6;z-index:1;pointer-events:none}
+@media(max-width:700px){.payplan .payment-timeline{--project-width:135px}.payplan .payment-project{padding:0 10px}}
+</style>
 <aside id="pdrawer" hidden>
   <div class="scrim" id="pScrim"></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pTitle">
@@ -2895,21 +2914,30 @@ function openPaymentItems(){
 }
 function paymentGanttHTML(items){
  if(!items.length)return '<p class="home-empty">Нет ожидаемых оплат</p>';
- const dates=items.map(x=>isoDate(x.date)); const now=new Date(), minDate=new Date(Math.min(...dates.map(d=>d.getTime()),new Date(now.getFullYear(),now.getMonth(),1).getTime()));
- const start=new Date(minDate.getFullYear(),minDate.getMonth(),1), maxDate=new Date(Math.max(...dates.map(d=>d.getTime()),new Date(now.getFullYear(),now.getMonth()+3,1).getTime()));
- const end=new Date(maxDate.getFullYear(),maxDate.getMonth()+2,1), days=Math.max(1,Math.round((end-start)/864e5));
- const position=d=>Math.max(0,Math.min(100,(d-start)/(end-start)*100)); let axis='';
- for(let d=new Date(start);d<end;d=new Date(d.getFullYear(),d.getMonth()+1,1))axis+=`<div class="tl-m" style="left:${position(d)}%">${MON_FULL[d.getMonth()]} ${d.getFullYear()}</div>`;
+ const dates=items.map(x=>isoDate(x.date)), now=new Date();
+ const minDate=new Date(Math.min(...dates.map(d=>d.getTime()),new Date(now.getFullYear(),now.getMonth(),1).getTime()));
+ const maxDate=new Date(Math.max(...dates.map(d=>d.getTime()),new Date(now.getFullYear(),now.getMonth()+2,1).getTime()));
+ const start=new Date(minDate.getFullYear(),minDate.getMonth(),1), end=new Date(maxDate.getFullYear(),maxDate.getMonth()+2,1);
+ const monthWidth=200, months=(end.getFullYear()-start.getFullYear())*12+end.getMonth()-start.getMonth(), width=months*monthWidth;
+ const position=d=>{const index=(d.getFullYear()-start.getFullYear())*12+d.getMonth()-start.getMonth();return (index+(d.getDate()-1)/new Date(d.getFullYear(),d.getMonth()+1,0).getDate())*monthWidth;};
+ const monthDates=Array.from({length:months},(_,i)=>new Date(start.getFullYear(),start.getMonth()+i,1));
+ const axis=monthDates.map((d,i)=>`<div class="payment-month" style="left:${i*monthWidth}px;width:${monthWidth}px">${MON_FULL[d.getMonth()]} ${d.getFullYear()}</div>`).join('');
+ const grid=monthDates.map((d,i)=>`<div class="payment-grid" style="left:${i*monthWidth}px"></div>`).join('');
  const groups=new Map();
  items.forEach(item=>{const key=item.project.id;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item);});
  const rows=[...groups.values()].map(group=>{
-  const lanes=[]; const slots=group.map(x=>{const date=isoDate(x.date), stamp=date.getTime(); let lane=lanes.findIndex(last=>stamp-last>=21*864e5); if(lane<0){lane=lanes.length;lanes.push(stamp);}else lanes[lane]=stamp;
+  const lanes=[];
+  const slots=group.map(x=>{
+   const pos=position(isoDate(x.date));let lane=lanes.findIndex(last=>pos-last>=184);
+   if(lane<0){lane=lanes.length;lanes.push(pos);}else lanes[lane]=pos;
    const left=Math.max(0,Number(x.amount)-x.received),attr=x.legacy?`data-open-payment="${esc(x.project.id)}"`:`data-edit-plan="${esc(x.project.id)}" data-plan-id="${esc(x.id)}"`;
-   return `<button type="button" class="payment-gantt-slot" ${attr} style="left:${position(date)}%;top:${8+lane*66}px"><b>${x.amount?rub(left):'Сумма не указана'}</b><span>${esc(dayTitle(x.date))}${x.date<todayISO()?' · Просрочено':''}</span></button>`;}).join('');
-  const p=group[0].project;return `<div class="tl-row" style="height:${Math.max(74,lanes.length*66+8)}px"><div class="tl-col"><b title="${esc(p.name)}">${esc(p.name||'Без названия')}</b></div><div class="tl-track">${slots}</div></div>`;
+   return `<button type="button" class="payment-gantt-slot" ${attr} style="left:${pos}px;top:${9+lane*64}px"><b>${x.amount?rub(left):'Сумма не указана'}</b><span>${esc(dayTitle(x.date))}${x.date<todayISO()?' · Просрочено':''}</span></button>`;
+  }).join('');
+  const p=group[0].project;
+  return `<div class="payment-timeline-row" style="height:${Math.max(74,lanes.length*64+10)}px"><div class="payment-project"><b title="${esc(p.name)}">${esc(p.name||'Без названия')}</b></div><div class="payment-track" style="width:${width}px">${grid}${slots}</div></div>`;
  }).join('');
- const current=new Date();const marker=current>=start&&current<end?`<div class="tl-now" style="--f:${position(current)/100}"><i>Сегодня: ${current.getDate()} ${MON_GEN[current.getMonth()]}</i></div>`:'';
- return `<div class="tl" style="--n:${days}"><div class="tl-in"><div class="tl-head"><div class="tl-col">Проекты</div><div class="tl-axis">${axis}</div></div>${rows}${marker}</div></div>`;
+ const marker=now>=start&&now<end?`<div class="payment-today" style="left:calc(var(--project-width) + ${position(now)}px)"></div>`:'';
+ return `<div class="payment-timeline"><div class="payment-timeline-inner"><div class="payment-timeline-head"><div class="payment-project">Проекты</div><div class="payment-axis" style="width:${width}px">${axis}</div></div>${rows}${marker}</div></div>`;
 }
 function payPlanHTML(srcs){
  const outstanding=openPaymentItems().filter(x=>!x.amount || Number(x.amount)>x.received);
@@ -2973,7 +3001,7 @@ $('#receiptForm').addEventListener('submit',async e=>{
 
 function rerenderPay(){
   const el = view === 'salesplan' && document.querySelector('#v-salesplan .payplan');
-  if (el){ const sl = el.querySelector('.tl')?.scrollLeft || 0; el.outerHTML = payPlanHTML(sources()); const tl = document.querySelector('#v-salesplan .payplan .tl'); if (tl) tl.scrollLeft = sl; }
+  if (el){ const sl = el.querySelector('.payment-timeline')?.scrollLeft || 0; el.outerHTML = payPlanHTML(sources()); const tl = document.querySelector('#v-salesplan .payplan .payment-timeline'); if (tl) tl.scrollLeft = sl; }
   else dashRefresh();
   if (paySel && !$('#pdrawer').hidden) renderPayEditor();
 }
