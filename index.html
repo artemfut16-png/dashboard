@@ -1423,6 +1423,13 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
 .payplan .payment-gantt-slot b{font-size:14px}.payplan .payment-gantt-slot span{font-size:12px;margin-top:3px}
 .payplan .payment-today{position:absolute;top:48px;bottom:0;width:1px;background:#b9cbb6;z-index:1;pointer-events:none}
 @media(max-width:700px){.payplan .payment-timeline{--project-width:135px}.payplan .payment-project{padding:0 10px}}
+
+.payplan .payment-timeline{--project-width:170px}
+.payplan .payment-month{padding-left:6px;font-size:11px}
+.payplan .payment-project{padding:0 12px;font-size:13px}
+.payplan .payment-gantt-slot{width:102px;height:56px;padding:6px;border-radius:8px}
+.payplan .payment-gantt-slot b{font-size:12px}.payplan .payment-gantt-slot span{font-size:10px;white-space:normal;line-height:1.15;overflow:visible}
+@media(max-width:700px){.payplan .payment-timeline{--project-width:120px}.payplan .payment-project{padding:0 8px}}
 </style>
 <aside id="pdrawer" hidden>
   <div class="scrim" id="pScrim"></div>
@@ -2918,7 +2925,7 @@ function paymentGanttHTML(items){
  const minDate=new Date(Math.min(...dates.map(d=>d.getTime()),new Date(now.getFullYear(),now.getMonth(),1).getTime()));
  const maxDate=new Date(Math.max(...dates.map(d=>d.getTime()),new Date(now.getFullYear(),now.getMonth()+2,1).getTime()));
  const start=new Date(minDate.getFullYear(),minDate.getMonth(),1), end=new Date(maxDate.getFullYear(),maxDate.getMonth()+2,1);
- const monthWidth=200, months=(end.getFullYear()-start.getFullYear())*12+end.getMonth()-start.getMonth(), width=months*monthWidth;
+ const monthWidth=112, months=(end.getFullYear()-start.getFullYear())*12+end.getMonth()-start.getMonth(), width=months*monthWidth;
  const position=d=>{const index=(d.getFullYear()-start.getFullYear())*12+d.getMonth()-start.getMonth();return (index+(d.getDate()-1)/new Date(d.getFullYear(),d.getMonth()+1,0).getDate())*monthWidth;};
  const monthDates=Array.from({length:months},(_,i)=>new Date(start.getFullYear(),start.getMonth()+i,1));
  const axis=monthDates.map((d,i)=>`<div class="payment-month" style="left:${i*monthWidth}px;width:${monthWidth}px">${MON_FULL[d.getMonth()]} ${d.getFullYear()}</div>`).join('');
@@ -2928,10 +2935,10 @@ function paymentGanttHTML(items){
  const rows=[...groups.values()].map(group=>{
   const lanes=[];
   const slots=group.map(x=>{
-   const pos=position(isoDate(x.date));let lane=lanes.findIndex(last=>pos-last>=184);
+   const pos=position(isoDate(x.date));let lane=lanes.findIndex(last=>pos-last>=108);
    if(lane<0){lane=lanes.length;lanes.push(pos);}else lanes[lane]=pos;
    const left=Math.max(0,Number(x.amount)-x.received),attr=x.legacy?`data-open-payment="${esc(x.project.id)}"`:`data-edit-plan="${esc(x.project.id)}" data-plan-id="${esc(x.id)}"`;
-   return `<button type="button" class="payment-gantt-slot" ${attr} style="left:${pos}px;top:${9+lane*64}px"><b>${x.amount?rub(left):'Сумма не указана'}</b><span>${esc(dayTitle(x.date))}${x.date<todayISO()?' · Просрочено':''}</span></button>`;
+   return `<button type="button" class="payment-gantt-slot" ${attr} style="left:${pos}px;top:${9+lane*64}px"><b>${x.amount?rub(left):'Сумма не указана'}</b><span>${isoDate(x.date).getDate()} ${esc(MON_GEN[isoDate(x.date).getMonth()].slice(0,3))}${x.date<todayISO()?' · Просрочено':''}</span></button>`;
   }).join('');
   const p=group[0].project;
   return `<div class="payment-timeline-row" style="height:${Math.max(74,lanes.length*64+10)}px"><div class="payment-project"><b title="${esc(p.name)}">${esc(p.name||'Без названия')}</b></div><div class="payment-track" style="width:${width}px">${grid}${slots}</div></div>`;
