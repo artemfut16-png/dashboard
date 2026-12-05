@@ -1434,6 +1434,16 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
 .payplan .payment-timeline-inner{width:100%;min-width:calc(var(--project-width) + 660px)}
 .payplan .payment-axis,.payplan .payment-track{flex:1;min-width:0}
 .payplan .payment-month{font-size:13px;padding-left:12px}
+
+/* Payment cards */
+.payplan .payment-gantt-slot{width:154px;height:72px;padding:8px 11px;border:1px solid #dfe8df;border-left:3px solid #9ab59a;border-radius:11px;background:#f4f8f2;box-shadow:0 2px 6px rgba(37,60,42,.04);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;transition:background .15s,box-shadow .15s,border-color .15s}
+.payplan .payment-gantt-slot:hover{background:#eaf3e8;border-color:#a9c1a8;box-shadow:0 3px 10px rgba(37,60,42,.1)}
+.payplan .payment-gantt-slot:focus-visible{outline:2px solid #779679;outline-offset:2px}
+.payplan .payment-gantt-slot b{font-size:14px;line-height:1.2;font-weight:700;color:#293d31;max-width:100%}
+.payplan .payment-gantt-slot .payment-card-date{font-size:12px;line-height:1.1;color:#66776a;margin:0;white-space:nowrap}
+.payplan .payment-gantt-slot .payment-card-status{display:flex;align-items:center;gap:4px;font-size:10px;line-height:1;color:#708579;margin:0;white-space:nowrap}
+.payplan .payment-card-status::before{content:"";width:5px;height:5px;border-radius:50%;background:#91aa91;flex:none}
+.payplan .payment-card-status.is-overdue{color:#aa6b5d}.payplan .payment-card-status.is-overdue::before{background:#bd8475}
 </style>
 <aside id="pdrawer" hidden>
   <div class="scrim" id="pScrim"></div>
@@ -2936,13 +2946,13 @@ function paymentGanttHTML(items){
  const rows=[...groups.values()].map(group=>{
   const lanes=[];
   const slots=group.map(x=>{
-   const pos=position(isoDate(x.date)),effective=Math.min(pos,100-102/660*100);let lane=lanes.findIndex(last=>effective-last>=108/660*100);
+   const pos=position(isoDate(x.date)),effective=Math.min(pos,100-154/660*100);let lane=lanes.findIndex(last=>effective-last>=162/660*100);
    if(lane<0){lane=lanes.length;lanes.push(effective);}else lanes[lane]=effective;
    const left=Math.max(0,Number(x.amount)-x.received),attr=x.legacy?`data-open-payment="${esc(x.project.id)}"`:`data-edit-plan="${esc(x.project.id)}" data-plan-id="${esc(x.id)}"`;
-   return `<button type="button" class="payment-gantt-slot" ${attr} style="left:min(${pos}%, calc(100% - 102px));top:${9+lane*64}px"><b>${x.amount?rub(left):'Сумма не указана'}</b><span>${isoDate(x.date).getDate()} ${esc(MON_GEN[isoDate(x.date).getMonth()].slice(0,3))}${x.date<todayISO()?' · Просрочено':''}</span></button>`;
+   return `<button type="button" class="payment-gantt-slot" ${attr} style="left:min(${pos}%, calc(100% - 154px));top:${8+lane*80}px"><b>${x.amount?rub(left):'Сумма не указана'}</b><span class="payment-card-date">${isoDate(x.date).getDate()} ${esc(MON_GEN[isoDate(x.date).getMonth()])}</span><span class="payment-card-status ${x.date<todayISO()?'is-overdue':''}">${x.date<todayISO()?'Просрочено':x.date===todayISO()?'Сегодня':'Ожидается'}</span></button>`;
   }).join('');
   const p=group[0].project;
-  return `<div class="payment-timeline-row" style="height:${Math.max(74,lanes.length*64+10)}px"><div class="payment-project"><b title="${esc(p.name)}">${esc(p.name||'Без названия')}</b></div><div class="payment-track">${grid}${slots}</div></div>`;
+  return `<div class="payment-timeline-row" style="height:${Math.max(88,lanes.length*80+8)}px"><div class="payment-project"><b title="${esc(p.name)}">${esc(p.name||'Без названия')}</b></div><div class="payment-track">${grid}${slots}</div></div>`;
  }).join('');
  const marker=`<div class="payment-today" style="left:calc(var(--project-width) + (100% - var(--project-width)) * ${position(now)/100})"></div>`;
  return `<div class="payment-timeline"><div class="payment-timeline-inner"><div class="payment-timeline-head"><div class="payment-project">Проекты</div><div class="payment-axis">${axis}</div></div>${rows}${marker}</div></div>`;
