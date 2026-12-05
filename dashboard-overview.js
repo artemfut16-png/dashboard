@@ -211,7 +211,7 @@ function renderOverview(){
  if(!db||!dashLoaded.fin||!dashLoaded.proj||!leadsLoaded){el.innerHTML='<div class="empty-state">Загружаем обзор…</div>';return;}
  const now=new Date(), month=now.getMonth(), today=todayISO();
  const allItems=[...allTasks(),...crmBoardTasks()];
- const planned=allItems.filter(x=>x.t.due ? x.t.due===today : x.t.bucket==='today').length;
+ const planned=allItems.filter(x=>x.t.due ? (x.t.due===today || (x.t.due<today && !x.t.done)) : x.t.bucket==='today').length;
  const completed=allItems.filter(x=>x.t.done && x.t.doneAt && dateISO(new Date(x.t.doneAt))===today).length;
  const projectsList=projList(), active=projectsList.filter(p=>p.status!=='gone' && p.status!=='trial').length;
  const normalize=v=>String(v||'').trim().toLocaleLowerCase().replace(/ё/g,'е');
