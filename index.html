@@ -2901,7 +2901,14 @@ function paymentGanttHTML(items){
  const end=new Date(maxDate.getFullYear(),maxDate.getMonth()+2,1), days=Math.max(1,Math.round((end-start)/864e5));
  const position=d=>Math.max(0,Math.min(100,(d-start)/(end-start)*100)); let axis='';
  for(let d=new Date(start);d<end;d=new Date(d.getFullYear(),d.getMonth()+1,1))axis+=`<div class="tl-m" style="left:${position(d)}%">${MON_FULL[d.getMonth()]} ${d.getFullYear()}</div>`;
- const rows=items.map(x=>{const left=Math.max(0,Number(x.amount)-x.received), attr=x.legacy?`data-open-payment="${esc(x.project.id)}"`:`data-edit-plan="${esc(x.project.id)}" data-plan-id="${esc(x.id)}"`;return `<div class="tl-row"><div class="tl-col"><b title="${esc(x.project.name)}">${esc(x.project.name||'Без названия')}</b></div><div class="tl-track"><button type="button" class="payment-gantt-slot" ${attr} style="left:${position(isoDate(x.date))}%"><b>${x.amount?rub(left):'Сумма не указана'}</b><span>${esc(dayTitle(x.date))}${x.date<todayISO()?' · Просрочено':''}</span></button></div></div>`;}).join('');
+ const groups=new Map();
+ items.forEach(item=>{const key=item.project.id;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item);});
+ const rows=[...groups.values()].map(group=>{
+  const lanes=[]; const slots=group.map(x=>{const date=isoDate(x.date), stamp=date.getTime(); let lane=lanes.findIndex(last=>stamp-last>=21*864e5); if(lane<0){lane=lanes.length;lanes.push(stamp);}else lanes[lane]=stamp;
+   const left=Math.max(0,Number(x.amount)-x.received),attr=x.legacy?`data-open-payment="${esc(x.project.id)}"`:`data-edit-plan="${esc(x.project.id)}" data-plan-id="${esc(x.id)}"`;
+   return `<button type="button" class="payment-gantt-slot" ${attr} style="left:${position(date)}%;top:${8+lane*66}px"><b>${x.amount?rub(left):'Сумма не указана'}</b><span>${esc(dayTitle(x.date))}${x.date<todayISO()?' · Просрочено':''}</span></button>`;}).join('');
+  const p=group[0].project;return `<div class="tl-row" style="height:${Math.max(74,lanes.length*66+8)}px"><div class="tl-col"><b title="${esc(p.name)}">${esc(p.name||'Без названия')}</b></div><div class="tl-track">${slots}</div></div>`;
+ }).join('');
  const current=new Date();const marker=current>=start&&current<end?`<div class="tl-now" style="--f:${position(current)/100}"><i>Сегодня: ${current.getDate()} ${MON_GEN[current.getMonth()]}</i></div>`:'';
  return `<div class="tl" style="--n:${days}"><div class="tl-in"><div class="tl-head"><div class="tl-col">Проекты</div><div class="tl-axis">${axis}</div></div>${rows}${marker}</div></div>`;
 }
