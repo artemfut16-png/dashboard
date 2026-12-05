@@ -1404,6 +1404,7 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
 </form></dialog>
 <dialog id="receiptDialog" class="payment-dialog" aria-labelledby="receiptTitle"><form id="receiptForm"><div class="payment-dialog-head"><h2 id="receiptTitle">Принять оплату</h2><button class="x" type="button" data-close-receipt aria-label="Закрыть">×</button></div><div class="payment-dialog-body"><p id="receiptDetails"></p><div class="payment-dialog-grid"><label>Поступило, ₽<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Дата поступления<input name="date" type="date" required></label></div></div><div class="payment-dialog-foot"><button type="button" class="btn" data-close-receipt>Отмена</button><button type="submit" class="btn primary">Сохранить</button></div></form></dialog>
 
+<style>.payment-view-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.payment-gantt-slot{position:absolute;top:8px;transform:translateX(-1px);min-width:145px;max-width:180px;padding:8px 12px;border:1px solid #d6e0d4;border-left:3px solid #8eaf88;border-radius:12px;background:#eff5ed;color:#304536;text-align:left;cursor:pointer}.payment-gantt-slot b,.payment-gantt-slot span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.payment-gantt-slot span{font-size:12px;color:#66776a;margin-top:3px}.payplan .tl-track{position:relative}.payplan .tl-row{height:74px}</style>
 <aside id="pdrawer" hidden>
   <div class="scrim" id="pScrim"></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pTitle">
@@ -2892,12 +2893,25 @@ function openPaymentItems(){
   ...(Array.isArray(p.paymentPlans)?p.paymentPlans:[]).map(plan=>({project:p,...plan,received:(Array.isArray(p.paymentReceipts)?p.paymentReceipts:[]).filter(r=>r.planId===plan.id).reduce((n,r)=>n+(Number(r.amount)||0),0),legacy:false}))
  ]).sort((a,b)=>a.date.localeCompare(b.date));
 }
+let paymentGantt = false;
+function paymentGanttHTML(items){
+ if(!items.length)return '<p class="home-empty">Нет ожидаемых оплат</p>';
+ const dates=items.map(x=>isoDate(x.date)); const now=new Date(), minDate=new Date(Math.min(...dates.map(d=>d.getTime()),new Date(now.getFullYear(),now.getMonth(),1).getTime()));
+ const start=new Date(minDate.getFullYear(),minDate.getMonth(),1), maxDate=new Date(Math.max(...dates.map(d=>d.getTime()),new Date(now.getFullYear(),now.getMonth()+3,1).getTime()));
+ const end=new Date(maxDate.getFullYear(),maxDate.getMonth()+2,1), days=Math.max(1,Math.round((end-start)/864e5));
+ const position=d=>Math.max(0,Math.min(100,(d-start)/(end-start)*100)); let axis='';
+ for(let d=new Date(start);d<end;d=new Date(d.getFullYear(),d.getMonth()+1,1))axis+=`<div class="tl-m" style="left:${position(d)}%">${MON_FULL[d.getMonth()]} ${d.getFullYear()}</div>`;
+ const rows=items.map(x=>{const left=Math.max(0,Number(x.amount)-x.received), attr=x.legacy?`data-open-payment="${esc(x.project.id)}"`:`data-edit-plan="${esc(x.project.id)}" data-plan-id="${esc(x.id)}"`;return `<div class="tl-row"><div class="tl-col"><b title="${esc(x.project.name)}">${esc(x.project.name||'Без названия')}</b></div><div class="tl-track"><button type="button" class="payment-gantt-slot" ${attr} style="left:${position(isoDate(x.date))}%"><b>${x.amount?rub(left):'Сумма не указана'}</b><span>${esc(dayTitle(x.date))}${x.date<todayISO()?' · Просрочено':''}</span></button></div></div>`;}).join('');
+ const current=new Date();const marker=current>=start&&current<end?`<div class="tl-now" style="--f:${position(current)/100}"><i>Сегодня: ${current.getDate()} ${MON_GEN[current.getMonth()]}</i></div>`:'';
+ return `<div class="tl" style="--n:${days}"><div class="tl-in"><div class="tl-head"><div class="tl-col">Проекты</div><div class="tl-axis">${axis}</div></div>${rows}${marker}</div></div>`;
+}
 function payPlanHTML(srcs){
  const monthKey=YEAR+'-'+pad(salesMonth+1), today=todayISO();
- const items=openPaymentItems().filter(x=>x.date.slice(0,7)===monthKey);
+ const outstanding=openPaymentItems().filter(x=>!x.amount || Number(x.amount)>x.received);
+ const items=outstanding.filter(x=>x.date.slice(0,7)===monthKey);
  const content=items.map(x=>{const left=Math.max(0,Number(x.amount)-x.received),status=left<=0?'Оплачено':x.received>0?'Частично оплачено':x.date<today?'Просрочено':'Ожидаем';
  return `<tr><td><b>${esc(x.project.name||'Без названия')}</b>${x.label?`<small class="payment-part">${esc(x.label)}</small>`:''}</td><td>${esc(dayTitle(x.date))}</td><td>${x.amount?rub(x.amount):'—'}</td><td>${x.amount?rub(left):'—'}</td><td>${status}</td><td>${x.legacy?`<button class="btn" data-open-payment="${esc(x.project.id)}">Открыть</button>`:`${left>0?`<button class="btn" data-receive-plan="${esc(x.project.id)}" data-plan-id="${esc(x.id)}">Принять оплату</button>`:''} <button class="btn" data-edit-plan="${esc(x.project.id)}" data-plan-id="${esc(x.id)}">Изменить</button>`}</td></tr>`;}).join('');
- return `<section class="payplan"><div class="rb-h"><h2>Платёжный календарь</h2></div><div class="scroll"><table class="payment-table"><thead><tr><th>Проект</th><th>Ожидаемая дата</th><th>План</th><th>Остаток</th><th>Состояние</th><th>Действия</th></tr></thead><tbody>${content||'<tr><td colspan="6">Нет запланированных оплат за месяц</td></tr>'}</tbody></table></div></section>`;
+ return `<section class="payplan"><div class="rb-h payment-view-head"><h2>Оплаты в ожидании</h2><button class="btn" type="button" data-payment-gantt>${paymentGantt?'Список':'График Ганта'}</button></div>${paymentGantt?paymentGanttHTML(outstanding):`<div class="scroll"><table class="payment-table"><thead><tr><th>Проект</th><th>Ожидаемая дата</th><th>План</th><th>Остаток</th><th>Состояние</th><th>Действия</th></tr></thead><tbody>${content||'<tr><td colspan="6">Нет запланированных оплат за месяц</td></tr>'}</tbody></table></div>`}</section>`;
 }
 function paymentActualHTML(month){
  const key=YEAR+'-'+pad(month+1), lines=[];
@@ -2908,7 +2922,7 @@ function paymentActualHTML(month){
   if(previous>0.009) lines.push({name:p.name,date:'',amount:previous,label:'Ранее учтено за месяц'});
  }
  lines.sort((a,b)=>b.date.localeCompare(a.date));
- return `<section class="sales-box sales-fact"><h2>Фактические оплаты</h2><div class="scroll"><table><thead><tr><th>Дата</th><th>Проект</th><th>Поступило</th></tr></thead><tbody>${lines.map(r=>`<tr><td>${r.date?esc(dayTitle(r.date)):'За месяц'}</td><td>${esc(r.name||'Без названия')}${r.label?`<small class="payment-part">${esc(r.label)}</small>`:''}</td><td>${rub(r.amount)}</td></tr>`).join('')||'<tr><td colspan="3">Нет поступлений за месяц</td></tr>'}</tbody></table></div></section>`;
+ return `<section class="sales-box sales-fact"><h2>Оплаты факт</h2><div class="scroll"><table><thead><tr><th>Дата</th><th>Проект</th><th>Поступило</th></tr></thead><tbody>${lines.map(r=>`<tr><td>${r.date?esc(dayTitle(r.date)):'За месяц'}</td><td>${esc(r.name||'Без названия')}${r.label?`<small class="payment-part">${esc(r.label)}</small>`:''}</td><td>${rub(r.amount)}</td></tr>`).join('')||'<tr><td colspan="3">Нет поступлений за месяц</td></tr>'}</tbody></table></div></section>`;
 }
 let planEdit=null, receiptEdit=null, paymentBusy=false;
 function showPlanDialog(pid,planId){
@@ -2923,6 +2937,7 @@ function showPlanDialog(pid,planId){
  dlg.showModal();
 }
 document.addEventListener('click',e=>{
+ if(e.target.closest('[data-payment-gantt]')){paymentGantt=!paymentGantt;rerenderPay();return;}
  if(e.target.closest('[data-schedule-payment]')) showPlanDialog();
  const edit=e.target.closest('[data-edit-plan]'); if(edit) showPlanDialog(edit.dataset.editPlan,edit.dataset.planId);
  const legacy=e.target.closest('[data-open-payment]'); if(legacy) openPay(legacy.dataset.openPayment);
@@ -3830,7 +3845,7 @@ function renderSalesPlan(){
  }).join('')}</div><p>Светлый — план · серый — факт</p></section>`:'';
  el.innerHTML=`<div class="sales-plan"><header class="sales-heading"><div><h1>План продаж</h1><p>${MON_FULL[salesMonth]} ${YEAR} · Оплаты по проектам</p></div><div class="sales-actions"><button class="btn primary" data-schedule-payment>＋ Запланировать оплату</button><button class="btn" data-sales-chart>${salesChart?'Скрыть график':'График план–факт'}</button><select aria-label="Месяц плана" data-sales-month>${options}</select><button class="btn" data-sales-goal>Изменить цель</button></div></header>
  <div class="sales-metrics"><div><strong>${goal==null?'—':rub(goal)}</strong><span>Цель</span></div><div><strong>${rub(fact)}</strong><span>Факт</span></div><div><strong>${ratio==null?'—':Math.round(ratio*100)+'%'}</strong><span>Выполнение</span></div><div><strong>${goal==null?'—':rub(Math.max(0,goal-fact))}</strong><span>Осталось</span></div><div class="sales-progress"><span style="width:${ratio==null?0:Math.min(100,ratio*100)}%"></span></div></div>
- <section class="sales-box payment-summary"><h2>Оплаты за месяц</h2><div class="payment-summary-grid"><div><strong>${rub(expected)}</strong><span>Ожидаем по датам</span></div><div><strong>${rub(fact)}</strong><span>Получено за месяц</span></div></div></section>
+
  ${graph}<section class="card combined-payments" id="sales-payment-plan">${payPlanHTML(sources())}</section>${paymentActualHTML(salesMonth)}</div>`;
 }
 document.addEventListener('change',e=>{if(e.target.matches('[data-sales-month]')){salesMonth=Number(e.target.value);renderSalesPlan();}});
