@@ -3846,7 +3846,7 @@ function renderSalesPlan(){
  el.innerHTML=`<div class="sales-plan"><header class="sales-heading"><div><h1>План продаж</h1><p>${MON_FULL[salesMonth]} ${YEAR} · Оплаты по проектам</p></div><div class="sales-actions"><button class="btn primary" data-schedule-payment>＋ Запланировать оплату</button><button class="btn" data-sales-chart>${salesChart?'Скрыть график':'График план–факт'}</button><select aria-label="Месяц плана" data-sales-month>${options}</select><button class="btn" data-sales-goal>Изменить цель</button></div></header>
  <div class="sales-metrics"><div><strong>${goal==null?'—':rub(goal)}</strong><span>Цель</span></div><div><strong>${rub(fact)}</strong><span>Факт</span></div><div><strong>${ratio==null?'—':Math.round(ratio*100)+'%'}</strong><span>Выполнение</span></div><div><strong>${goal==null?'—':rub(Math.max(0,goal-fact))}</strong><span>Осталось</span></div><div class="sales-progress"><span style="width:${ratio==null?0:Math.min(100,ratio*100)}%"></span></div></div>
 
- ${graph}<section class="card combined-payments" id="sales-payment-plan">${payPlanHTML(sources())}</section>${paymentActualHTML(salesMonth)}</div>`;
+ ${graph}${paymentActualHTML(salesMonth)}<section class="card combined-payments" id="sales-payment-plan">${payPlanHTML(sources())}</section></div>`;
 }
 document.addEventListener('change',e=>{if(e.target.matches('[data-sales-month]')){salesMonth=Number(e.target.value);renderSalesPlan();}});
 document.addEventListener('click',async e=>{
