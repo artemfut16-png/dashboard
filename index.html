@@ -1400,7 +1400,7 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
 <form id="planPaymentForm">
   <div class="payment-dialog-head"><h2 id="planPaymentTitle">Запланировать оплату</h2><button class="x" type="button" data-close-plan aria-label="Закрыть">×</button></div>
   <div class="payment-dialog-body"><label>Проект<select name="project" required></select></label><label>Название части<input name="label" placeholder="Например, аванс" maxlength="120"></label><div class="payment-dialog-grid"><label>Плановая сумма, ₽<input name="amount" type="number" min="0.01" step="0.01" required placeholder="0,00"></label><label>Ожидаемая дата<input name="date" type="date" required></label></div></div>
-  <div class="payment-dialog-foot"><button type="button" class="btn" data-close-plan>Отмена</button><button type="submit" class="btn primary">Сохранить</button></div>
+  <div class="payment-dialog-foot"><button type="button" class="btn danger" id="deletePaymentPlan" hidden>Удалить оплату</button><button type="button" class="btn" id="receivePaymentPlan" hidden>Подтвердить оплату</button><button type="submit" class="btn primary">Сохранить</button></div>
 </form></dialog>
 <dialog id="receiptDialog" class="payment-dialog" aria-labelledby="receiptTitle"><form id="receiptForm"><div class="payment-dialog-head"><h2 id="receiptTitle">Принять оплату</h2><button class="x" type="button" data-close-receipt aria-label="Закрыть">×</button></div><div class="payment-dialog-body"><p id="receiptDetails"></p><div class="payment-dialog-grid"><label>Поступило, ₽<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Дата поступления<input name="date" type="date" required></label></div></div><div class="payment-dialog-foot"><button type="button" class="btn" data-close-receipt>Отмена</button><button type="submit" class="btn primary">Сохранить</button></div></form></dialog>
 
@@ -1435,6 +1435,7 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
 .payplan .payment-axis,.payplan .payment-track{flex:1;min-width:0}
 .payplan .payment-month{font-size:13px;padding-left:12px}
 
+ .payment-dialog-foot{flex-wrap:wrap}.payment-dialog-foot [hidden]{display:none!important}
 /* Payment cards */
 .payplan .payment-gantt-slot{width:154px;height:72px;padding:8px 11px;border:1px solid #dfe8df;border-left:3px solid #9ab59a;border-radius:11px;background:#f4f8f2;box-shadow:0 2px 6px rgba(37,60,42,.04);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;transition:background .15s,box-shadow .15s,border-color .15s}
 .payplan .payment-gantt-slot:hover{background:#eaf3e8;border-color:#a9c1a8;box-shadow:0 3px 10px rgba(37,60,42,.1)}
@@ -3008,6 +3009,7 @@ function showPlanDialog(pid,planId){
  planEdit=plan?{pid,planId}:null; form.elements.project.disabled=!!plan;
  $('#planPaymentTitle').textContent=plan?'Изменить оплату':'Запланировать оплату';
  if(plan){form.elements.project.value=pid;form.elements.label.value=plan.label||'';form.elements.amount.value=plan.amount;form.elements.date.value=plan.date;}
+ $('#deletePaymentPlan').hidden=!plan; $('#receivePaymentPlan').hidden=!plan;
  if(!list.length){toast('Сначала добавьте проект в работу',true);return;}
  dlg.showModal();
 }
@@ -3017,6 +3019,18 @@ document.addEventListener('click',e=>{
  const legacy=e.target.closest('[data-open-payment]'); if(legacy) openPay(legacy.dataset.openPayment);
  if(e.target.closest('[data-close-plan]')) $('#planPaymentDialog').close();
  if(e.target.closest('[data-close-receipt]')) $('#receiptDialog').close();
+ if(e.target.closest('#receivePaymentPlan') && planEdit){
+  const p=projects.get(planEdit.pid), plan=p&&(p.paymentPlans||[]).find(x=>x.id===planEdit.planId); if(!plan)return;
+  const received=(p.paymentReceipts||[]).filter(r=>r.planId===plan.id).reduce((n,r)=>n+Number(r.amount||0),0), left=Math.max(0,Number(plan.amount)-received);
+  if(!left){toast('Эта оплата уже получена',true);return;}
+  receiptEdit={pid:p.id,planId:plan.id}; const f=$('#receiptForm'); f.reset(); f.elements.amount.value=left; f.elements.amount.max=left; f.elements.date.value=todayISO(); $('#receiptDetails').textContent=(p.name||'Без названия')+' · Осталось '+rub(left)+'. После полной оплаты следующая будет назначена через 30 дней от даты поступления.'; $('#planPaymentDialog').close(); $('#receiptDialog').showModal();
+ }
+ if(e.target.closest('#deletePaymentPlan') && planEdit && !paymentBusy){
+  const p=projects.get(planEdit.pid), plan=p&&(p.paymentPlans||[]).find(x=>x.id===planEdit.planId); if(!plan)return;
+  if(!confirm('Удалить эту ожидаемую оплату? Уже полученные суммы сохранятся в факте.'))return;
+  const plans=p.paymentPlans.filter(x=>x.id!==plan.id); paymentBusy=true;
+  db.doc('projects/'+p.id).update({paymentPlans:plans}).then(()=>{projects.set(p.id,{...projects.get(p.id),paymentPlans:plans});$('#planPaymentDialog').close();dashRefresh();toast('Ожидаемая оплата удалена');}).catch(err=>toast(errText(err),true)).finally(()=>{paymentBusy=false;});
+ }
  const receive=e.target.closest('[data-receive-plan]'); if(receive){
   const p=projects.get(receive.dataset.receivePlan), plan=p&&(p.paymentPlans||[]).find(x=>x.id===receive.dataset.planId); if(!plan)return;
   const received=(p.paymentReceipts||[]).filter(r=>r.planId===plan.id).reduce((n,r)=>n+Number(r.amount||0),0), left=Math.max(0,Number(plan.amount)-received);
@@ -3041,7 +3055,10 @@ $('#receiptForm').addEventListener('submit',async e=>{
  if(Number(date.slice(0,4))!==YEAR){toast('Учёт поступлений доступен только за '+YEAR+' год',true);return;}
  const receipts=[...(p.paymentReceipts||[]),{id:'receipt-'+crypto.randomUUID(),planId:plan.id,label:plan.label||'',date,amount}];
  const pay=Array.from({length:12},(_,i)=>(p.pay||[])[i]??null),month=Number(date.slice(5,7))-1;pay[month]=(Number(pay[month])||0)+amount;
- paymentBusy=true;try{await db.doc('projects/'+p.id).update({paymentReceipts:receipts,pay});projects.set(p.id,{...projects.get(p.id),paymentReceipts:receipts,pay});$('#receiptDialog').close();dashRefresh();toast('Поступление сохранено');}catch(err){toast(errText(err),true);}finally{paymentBusy=false;}
+  const paidInFull=received+amount>=Number(plan.amount)-0.001;
+  const plans=[...(p.paymentPlans||[])];
+  if(paidInFull){const next=isoDate(date);next.setDate(next.getDate()+30);plans.push({...plan,id:'pay-'+crypto.randomUUID(),date:dateISO(next)});}
+  paymentBusy=true;try{await db.doc('projects/'+p.id).update({paymentReceipts:receipts,paymentPlans:plans,pay});projects.set(p.id,{...projects.get(p.id),paymentReceipts:receipts,paymentPlans:plans,pay});$('#receiptDialog').close();dashRefresh();toast(paidInFull?'Оплата учтена. Следующая запланирована через 30 дней':'Поступление сохранено');}catch(err){toast(errText(err),true);}finally{paymentBusy=false;}
 });
 
 function rerenderPay(){
@@ -3087,9 +3104,11 @@ document.addEventListener('click', e => {
     const p = projects.get(paySel); if (!p || !p.payDate) return;
     const amount = parseNum($('#pSum').value);
     if (amount === undefined || !amount){ toast('Укажите сумму оплаты числом', true); $('#pSum').focus(); return; }
-    const [y, m] = p.payDate.split('-').map(Number);
-    const patch = {payDate: addMonthISO(p.payDate)};
-    if (y === YEAR){ const pay = Array.from({length: 12}, (_, i) => (p.pay || [])[i] ?? null); pay[m - 1] = (pay[m - 1] || 0) + amount; patch.pay = pay; }
+    const paidDate=todayISO(), [y, m] = paidDate.split('-').map(Number);
+    if(y!==YEAR){toast('Учёт поступлений доступен только за '+YEAR+' год',true);return;}
+    const next=isoDate(paidDate); next.setDate(next.getDate()+30);
+    const patch = {payDate: dateISO(next)};
+    const pay = Array.from({length: 12}, (_, i) => (p.pay || [])[i] ?? null); pay[m - 1] = (pay[m - 1] || 0) + amount; patch.pay = pay;
     projects.set(p.id, {...p, ...patch});
     closePay();
     write(p.id, () => db.doc('projects/' + p.id).update(patch)).then(() => toast('Записано ' + rub(amount) + ' за ' + MON_FULL[m - 1].toLowerCase() + '. Следующая оплата: ' + dueInfo(patch.payDate).label));
