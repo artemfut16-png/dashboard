@@ -332,7 +332,7 @@ td:first-child .between{gap:5px}.price{display:inline-block;margin-bottom:2px}.m
 <section class="cb-pane" id="planner" hidden>
 <div class="pcontrols"><h2>Декомпозиция</h2><label>Задатков в месяц<input id="pgoal" type="number" min="1" max="100000" required></label><label>Макс. за задаток, ₽<input id="pcap" type="number" min="0.01" step="0.01" max="1000000000" required></label><label>Средний чек, ₽<input id="pcheck" type="number" min="0" step="0.01" placeholder="Не задан"></label><button id="presetRates">Взять конверсии за период</button></div>
 <p class="pnote" id="pdates"></p><div id="ptotals" class="pmetric"></div>
-<div class="pcontrols"><label>Просмотров за 30 дней<input id="pviews" type="number" min="1" placeholder="Введите"></label><label>Новых объявлений за 30 дней<input id="pads" type="number" min="1" placeholder="Введите"></label></div>
+
 <p class="pnote" id="phelp" role="status"></p><div id="pgrid"></div>
 <p class="pnote">Неделя — ¼ месяца. Объёмы округлены до ближайшего целого, требуемые объявления — вверх. Расчёты используют полную точность. КЭВ — проведённая встреча. Плановая выручка предполагает, что каждый задаток приведёт к продаже по среднему чеку. Оценка числа объявлений предполагает одинаковую отдачу новых объявлений.</p></section><div id="refreshStatus" role="status" hidden></div><section class="cb-pane" id="list">
 <div class="between tabletop"><div class="flex"><h1>Объявления</h1><span class="count" id="count" aria-live="polite"></span></div>
@@ -615,7 +615,7 @@ function planTotals(a,b){
  return [...pk,'spend'].map((k,i)=>!s.complete&&(i<3||i===8)?null:s.rows.reduce((t,r)=>t+(r[k]||0),0))
 }
 let monthActual,planMsg='';
-const pnames=['Показы','Просмотры','Контакты','Лиды','Квал-лиды','КЭВ · проведено встреч','Задатки'],pcost=['показа','просмотра','контакта','лида','квал-лида','встречи','задатка'],pidx=[0,1,2,3,4,6,7],pkeys=['pgoal','pcap','pcheck','pviews','pads','pr0','pr1','pr2','pr3','pr4','pr5'];
+const pnames=['Показы','Просмотры','Контакты','Лиды','Квал-лиды','КЭВ · проведено встреч','Задатки'],pcost=['показа','просмотра','контакта','лида','квал-лида','встречи','задатка'],pidx=[0,1,2,3,4,6,7],pkeys=['pgoal','pcap','pcheck','pr0','pr1','pr2','pr3','pr4','pr5'];
 function planSetup(){
  let html='<div class="calc calcHead"><span>Показатель</span><span>Месяц</span><span>Неделя</span></div>';
  const line=(k,title,cls='',edit='')=>{html+='<div class="calc '+cls+'"><span>'+title+'</span>'+(edit||'<span id="ma'+k+'"></span>')+'<span id="we'+k+'"></span></div>'};
@@ -626,10 +626,10 @@ function planSetup(){
  if(i<6){let label=['Показ → просмотр','Просмотр → контакт','Контакт → лид','Лид → квал','Квал → встреча','Встреча → задаток'][i];line('r'+i,label+', %','minor','<span><input id="pr'+i+'" aria-label="'+label+', %" type="number" step="any" min="0.000001" max="100" required></span>')}
  });
  html+='<h3>Итого</h3>';['Контакт','Лид','Квал-лид'].forEach((v,i)=>line('s'+i,v+' → задаток'));line('rev','Выручка, ₽','major');line('avg','Средний чек, ₽');
- html+='<h3>Воронка Авито</h3>';line('av','Просмотры на объявление');line('ads','Нужно объявлений','major');
+ html+='<h3>Воронка Авито</h3><p class="pnote" id="avInfo"></p>';line('av','Среднее число просмотров на объявление');line('ads','Нужно опубликовать объявлений','major');
  $('#pgrid').innerHTML=html;
  let saved;try{saved=JSON.parse(localStorage.getItem('ritex.model.v2'))}catch{}
- pkeys.forEach((k,i)=>$('#'+k).value=saved?.[i]??[5,25000,600000,1000,30,23,3.85,50,30,10,10][i]);
+ pkeys.forEach((k,i)=>$('#'+k).value=saved?.[saved.length===11&&i>=3?i+2:i]??[5,25000,600000,23,3.85,50,30,10,10][i]);
 }
 function planInit(stale=false){
  if(cache.has('crm')){
@@ -639,8 +639,19 @@ function planInit(stale=false){
  $('#pdates').textContent='Период для загрузки конверсий '+formatDate(from)+' — '+formatDate(to)+'. Начальные значения — пример. Изменения сохраняются в этом браузере.';
  planCompute()
 }
+function avitoBasis(){
+ const end=today(),begin=shift(end,-29),starts={"8380769076":"2026-11-16","8414341727":"2026-11-08","8441893027":"2026-11-06","8443163050":"2026-12-01","8444307751":"2026-12-11","8444462986":"2026-12-11","8455042071":"2026-11-08","8456027989":"2026-12-20","8465863623":"2026-12-02","8469090521":"2026-11-16","8475279962":"2026-12-11","8484576946":"2026-11-16","8495920724":"2026-12-04","8500186547":"2026-12-20","8504369511":"2026-12-02","8506387366":"2026-12-01","8516249031":"2026-12-04","8519773483":"2026-12-03","8526476422":"2026-12-20","8527067847":"2026-12-02","8528351701":"2026-12-20","8538490837":"2026-12-20","8549020035":"2026-11-16","8565869222":"2026-12-02","8566328846":"2026-12-03","8567466438":"2026-12-04","8575958054":"2026-11-16","8579105494":"2026-12-03","8581806408":"2026-12-04","8586988214":"2026-12-11","8589099795":"2026-11-08","8599726254":"2026-12-11","8640195333":"2026-12-03","8652810444":"2026-12-04","8685732506":"2026-12-20"};
+ for(const [id,x] of Object.entries(cache.get('catalog')?.payload||{}))if(x.start)starts[id]=x.start;
+ let views=0,ads=0,unknown=new Set(),missing=0;
+ for(const t of Object.values(starts))if(t>=begin&&t<=end)ads++;
+ for(let day=begin;day<=end;day=shift(day,1)){
+ const chunk=cache.get(day)?.payload;if(!chunk){missing++;continue}
+ for(const [id,v] of Object.entries(chunk)){if(!starts[id])unknown.add(id);else if(starts[id]>=begin&&starts[id]<=day)views+=v[1]}
+ }
+ return {views:missing?null:views,ads,info:formatDate(begin)+' — '+formatDate(end)+' · '+(missing?'Нет данных за '+missing+' дн.':n(ads)+' размещений · '+n(views)+' просмотров с даты размещения')+(unknown.size?' · Без даты размещения исключено '+unknown.size:'')};
+}
 function planCompute(){
- const fields=pkeys.map(k=>$('#'+k)),[goal,cap,avg,views,ads,...rates]=fields.map(t=>t.validity.valid&&t.value!==''?Number(t.value):null);
+ const fields=pkeys.map(k=>$('#'+k)),[goal,cap,avg,...rates]=fields.map(t=>t.validity.valid&&t.value!==''?Number(t.value):null);
  const fmtPlan=(v,d=0)=>Number.isFinite(v)?v.toLocaleString('ru-RU',{maximumFractionDigits:d}):'—';
  const ratio=(x,y)=>x!=null&&y>0?x/y:null;
  const write=(k,m,w,f,d=0,s='')=>{for(let [prefix,v] of [['ma',m],['we',w]]){let el=$('#'+prefix+k);if(el)el.textContent=fmtPlan(v,d)+(v==null?'':s)}};
@@ -654,9 +665,10 @@ function planCompute(){
  });
  for(let i=0;i<3;i++)percent('s'+i,plan[i+2]?goal*100/plan[i+2]:null,ratio(counts[6],counts[i+2]));
  volume('rev',goal&&avg?goal*avg:null,null);write('avg',avg,avg,null,2);
+ const {views,ads,info}=avitoBasis();$('#avInfo').textContent=info;
  const per=ratio(views,ads),need=ratio(plan[1],per);write('av',per,per?per/4:null,null,2);write('ads',need?Math.ceil(need):null,need?Math.ceil(need/4):null,null);
  $('#ptotals').innerHTML=[['Лимит на месяц',budget?money(budget):'—','pblack'],['Квал-лиды',fmtPlan(plan[4]),'tone-q'],['Провести встреч',fmtPlan(plan[5]),'tone-done'],['Задатки · факт / план',fmtPlan(counts[6])+' / '+fmtPlan(goal),'tone-deals']].map(([t,v,k])=>'<div class="'+k+'">'+t+'<strong>'+v+'</strong></div>').join('');
- $('#phelp').textContent=fields.some(t=>!t.validity.valid)?'Проверьте выделенные поля. Конверсии должны быть больше 0 и до 100%.':planMsg||'Введите просмотры и число новых объявлений за одни и те же 30 дней.';
+ $('#phelp').textContent=fields.some(t=>!t.validity.valid)?'Проверьте выделенные поля. Конверсии должны быть больше 0 и до 100%.':planMsg||'';
 }
 function planSave(){planCompute();try{localStorage.setItem('ritex.model.v2',JSON.stringify(pkeys.map(k=>$('#'+k).value)))}catch{}}
 planSetup();planCompute();
