@@ -322,19 +322,35 @@ td:first-child .between{gap:5px}.price{display:inline-block;margin-bottom:2px}.m
 </style>
 <div id="monthbar"><nav class="pnav"><button id="overviewTab" aria-pressed="true">Обзор</button><button id="planTab" aria-pressed="false">Декомпозиция</button></nav></div>
 <style>
-#planner .pcontrols{gap:16px;align-items:end}#planner label{display:grid;font-size:13px;gap:5px}#planner input{width:128px;font-size:16px;font-weight:600;background:var(--cb-well)}#planner input:focus{outline:2px solid var(--book)}
-#planner .calc{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr) minmax(0,1fr);align-items:center;text-align:right;padding:9px 14px;gap:6px;border-bottom:1px solid var(--cb-line,#8882);font-size:14px;font-variant-numeric:tabular-nums}
-#planner .calc>:first-child{text-align:left}#planner .calc input{max-width:100%;width:95px;padding:6px}
-#planner .major{background:var(--wash,var(--cb-well));color:var(--accent,var(--cb-text));font-weight:700;border-radius:10px}
-#planner .minor{color:var(--cb-muted);font-size:13px}#planner h3{margin:22px 0 9px}#planner .calcHead{color:var(--cb-muted);font-weight:600}#planner .calc span{overflow-wrap:anywhere}
-@media(max-width:700px){#planner .calc{padding:9px 3px;font-size:11px;gap:3px;grid-template-columns:1.55fr 1fr 1fr}#planner .calc input{font-size:13px;padding:4px}#planner .pcontrols h2{width:100%}#planner .pcontrols{gap:10px}#planner label{max-width:47%}#planner label input{max-width:100%}}
+body:has(#planTab[aria-pressed=true]) #period,body:has(#planTab[aria-pressed=true]) #csv{display:none!important}
+#planner{padding:clamp(14px,2vw,30px);font-variant-numeric:tabular-nums}
+#planner .goals{display:grid;grid-template-columns:1fr 1.15fr 1.2fr 1fr;gap:12px;margin:18px 0}
+#planner .goals>*{background:var(--cb-well);padding:15px 18px;border-radius:18px;display:grid;align-content:center;gap:7px;min-width:0;font-size:13px;font-weight:550}
+#planner .goals label{background:var(--cb-glass-3);border:1px solid var(--cb-line,#8885);cursor:text}
+#planner .goals label:focus-within{outline:2px solid var(--book)}
+#planner .goals input,#planner .goals b{font-family:inherit;font-weight:700;font-size:clamp(20px,1.8vw,30px);letter-spacing:-.03em;text-align:left;width:100%;min-width:0;border:none;background:none;outline:none;padding:0;color:inherit}
+#planner .goals .limit{background:var(--cb-pill);color:var(--cb-on-pill)}
+#planner .planbody{display:grid;grid-template-columns:1.75fr 1fr;gap:26px}
+#planner h3{margin:4px 0 12px;font-size:18px}
+#planner .prline{display:grid;grid-template-columns:1.6fr repeat(5,1fr);align-items:center;text-align:right;gap:6px;padding:12px 10px;border-bottom:1px solid var(--cb-line,#8882);font-size:14px;min-width:600px}
+#planner .prline>span:first-child{text-align:left}
+#planner .prline small{display:block;color:var(--cb-muted);font-size:11px;margin-top:3px}
+#planner .prline span:nth-child(2){font-weight:750}
+#planner .prline[class*="tone-"]{background:var(--wash);color:var(--accent);border-radius:11px;margin-top:3px;border:none}
+#planner .pav{padding:16px;border-radius:18px;background:var(--cb-well);align-self:start}
+#planner .avline{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:14px 0;border-bottom:1px solid var(--cb-line,#8883);font-size:14px}
+#planner .avline b{font-size:18px;white-space:nowrap}
+#planner .avline:nth-last-child(-n+2){border:0;background:var(--cb-glass-3);padding:12px;border-radius:12px;margin-top:8px;font-weight:600}
+#planner .avline:nth-last-child(-n+2) b{font-size:23px}
+#planner .pnote{margin:9px 0}
+@media(max-width:1120px){#planner .planbody{grid-template-columns:100%}#planner .goals{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){#planner .goals>*{padding:12px;font-size:12px}#planner .goals{gap:7px}#planner .prline>span:first-child{position:sticky;left:0;background:var(--wash,var(--cb-well));padding:6px;border-radius:8px}#planner .prline{padding:5px 0}}
 </style>
 <section class="cb-pane" id="planner" hidden>
-<div class="pcontrols"><h2>Декомпозиция</h2><label>Задатков в месяц<input id="pgoal" type="number" min="1" max="100000" required></label><label>Макс. за задаток, ₽<input id="pcap" type="number" min="0.01" step="0.01" max="1000000000" required></label><label>Средний чек, ₽<input id="pcheck" type="number" min="0" step="0.01" placeholder="Не задан"></label><button id="presetRates">Взять конверсии за период</button></div>
-<p class="pnote" id="pdates"></p><div id="ptotals" class="pmetric"></div>
-
-<p class="pnote" id="phelp" role="status"></p><div id="pgrid"></div>
-<p class="pnote">Неделя — ¼ месяца. Объёмы округлены до ближайшего целого, требуемые объявления — вверх. Расчёты используют полную точность. КЭВ — проведённая встреча. Плановая выручка предполагает, что каждый задаток приведёт к продаже по среднему чеку. Оценка числа объявлений предполагает одинаковую отдачу новых объявлений.</p></section><div id="refreshStatus" role="status" hidden></div><section class="cb-pane" id="list">
+<h2>План на месяц</h2><div class="pnote" id="pdates"></div>
+<div class="goals"><label>Цель по задаткам<input id="pgoal" type="number" min="1" max="100000" required value="5"></label><label>Лимит за задаток, ₽<input id="pcap" type="number" step="0.01" min="0.01" max="1000000000" required value="25000"></label><div class="limit">Бюджет на месяц<b id="pmonth">—</b></div><div>Бюджет на неделю<b id="pweek">—</b></div></div>
+<div class="planbody"><div style="min-width:0"><h3>От показа до задатка</h3><div style="overflow:auto" id="pgrid"></div><div class="pnote" id="phelp"></div></div>
+<div class="pav"><h3>Воронка Авито</h3><div id="avlines"></div><div class="pnote" id="avnote"></div></div></div></section><div id="refreshStatus" role="status" hidden></div><section class="cb-pane" id="list">
 <div class="between tabletop"><div class="flex"><h1>Объявления</h1><span class="count" id="count" aria-live="polite"></span></div>
 <div class="tools flex">
 <input type="search" placeholder="Номер или заголовок" aria-label="Поиск по объявлениям" id="search">
@@ -614,31 +630,6 @@ function planTotals(a,b){
  const s=periodRows(cache,a,b);
  return [...pk,'spend'].map((k,i)=>!s.complete&&(i<3||i===8)?null:s.rows.reduce((t,r)=>t+(r[k]||0),0))
 }
-let monthActual,planMsg='';
-const pnames=['Показы','Просмотры','Контакты','Лиды','Квал-лиды','КЭВ · проведено встреч','Задатки'],pcost=['показа','просмотра','контакта','лида','квал-лида','встречи','задатка'],pidx=[0,1,2,3,4,6,7],pkeys=['pgoal','pcap','pcheck','pr0','pr1','pr2','pr3','pr4','pr5'];
-function planSetup(){
- let html='<div class="calc calcHead"><span>Показатель</span><span>Месяц</span><span>Неделя</span></div>';
- const line=(k,title,cls='',edit='')=>{html+='<div class="calc '+cls+'"><span>'+title+'</span>'+(edit||'<span id="ma'+k+'"></span>')+'<span id="we'+k+'"></span></div>'};
- html+='<h3>Маркетинг</h3>';line('b','Бюджет, ₽','major');
- pnames.forEach((v,i)=>{
- line(i,v,'major tone-'+pk[pidx[i]]);line('c'+i,'Стоимость '+pcost[i]+', ₽','minor');
- if(i===4)html+='<h3>Продажи</h3>';
- if(i<6){let label=['Показ → просмотр','Просмотр → контакт','Контакт → лид','Лид → квал','Квал → встреча','Встреча → задаток'][i];line('r'+i,label+', %','minor','<span><input id="pr'+i+'" aria-label="'+label+', %" type="number" step="any" min="0.000001" max="100" required></span>')}
- });
- html+='<h3>Итого</h3>';['Контакт','Лид','Квал-лид'].forEach((v,i)=>line('s'+i,v+' → задаток'));line('rev','Выручка, ₽','major');line('avg','Средний чек, ₽');
- html+='<h3>Воронка Авито</h3><p class="pnote" id="avInfo"></p>';line('av','Среднее число просмотров на объявление');line('ads','Нужно опубликовать объявлений','major');
- $('#pgrid').innerHTML=html;
- let saved;try{saved=JSON.parse(localStorage.getItem('ritex.model.v2'))}catch{}
- pkeys.forEach((k,i)=>$('#'+k).value=saved?.[saved.length===11&&i>=3?i+2:i]??[5,25000,600000,23,3.85,50,30,10,10][i]);
-}
-function planInit(stale=false){
- if(cache.has('crm')){
- const [a,b]=rangeFor('month');monthActual=planTotals(a,b);
- }else monthActual=null;
- $('#presetRates').disabled=!cache.has('crm');
- $('#pdates').textContent='Период для загрузки конверсий '+formatDate(from)+' — '+formatDate(to)+'. Начальные значения — пример. Изменения сохраняются в этом браузере.';
- planCompute()
-}
 function avitoBasis(){
  const end=today(),begin=shift(end,-29),starts={"8380769076":"2026-11-16","8414341727":"2026-11-08","8441893027":"2026-11-06","8443163050":"2026-12-01","8444307751":"2026-12-11","8444462986":"2026-12-11","8455042071":"2026-11-08","8456027989":"2026-12-20","8465863623":"2026-12-02","8469090521":"2026-11-16","8475279962":"2026-12-11","8484576946":"2026-11-16","8495920724":"2026-12-04","8500186547":"2026-12-20","8504369511":"2026-12-02","8506387366":"2026-12-01","8516249031":"2026-12-04","8519773483":"2026-12-03","8526476422":"2026-12-20","8527067847":"2026-12-02","8528351701":"2026-12-20","8538490837":"2026-12-20","8549020035":"2026-11-16","8565869222":"2026-12-02","8566328846":"2026-12-03","8567466438":"2026-12-04","8575958054":"2026-11-16","8579105494":"2026-12-03","8581806408":"2026-12-04","8586988214":"2026-12-11","8589099795":"2026-11-08","8599726254":"2026-12-11","8640195333":"2026-12-03","8652810444":"2026-12-04","8685732506":"2026-12-20"};
  for(const [id,x] of Object.entries(cache.get('catalog')?.payload||{}))if(x.start)starts[id]=x.start;
@@ -648,34 +639,41 @@ function avitoBasis(){
  const chunk=cache.get(day)?.payload;if(!chunk){missing++;continue}
  for(const [id,v] of Object.entries(chunk)){if(!starts[id])unknown.add(id);else if(starts[id]>=begin&&starts[id]<=day)views+=v[1]}
  }
- return {views:missing?null:views,ads,info:formatDate(begin)+' — '+formatDate(end)+' · '+(missing?'Нет данных за '+missing+' дн.':n(ads)+' размещений · '+n(views)+' просмотров с даты размещения')+(unknown.size?' · Без даты размещения исключено '+unknown.size:'')};
+ return {views:missing?null:views,ads,unknown:unknown.size};
+}
+
+try{const old=JSON.parse(localStorage.getItem('ritex.model.v2')),last=JSON.parse(localStorage.getItem('ritex.twoInputs'))||old;if(last?.[0]>0&&last?.[1]>0){$('#pgoal').value=last[0];$('#pcap').value=last[1]}}catch{}
+function planInit(stale=false){
+ const end=today(),begin=shift(end,-29);
+ $('#pdates').textContent='Конверсии за 30 дней · '+formatDate(begin)+' — '+formatDate(end)+(stale?' · сохранённые данные':'');
+ planCompute()
 }
 function planCompute(){
- const fields=pkeys.map(k=>$('#'+k)),[goal,cap,avg,...rates]=fields.map(t=>t.validity.valid&&t.value!==''?Number(t.value):null);
- const fmtPlan=(v,d=0)=>Number.isFinite(v)?v.toLocaleString('ru-RU',{maximumFractionDigits:d}):'—';
- const ratio=(x,y)=>x!=null&&y>0?x/y:null;
- const write=(k,m,w,f,d=0,s='')=>{for(let [prefix,v] of [['ma',m],['we',w]]){let el=$('#'+prefix+k);if(el)el.textContent=fmtPlan(v,d)+(v==null?'':s)}};
- const budget=goal&&cap?goal*cap:null,actual=monthActual||[],counts=pidx.map(i=>actual[i]),plan=[,,,,,,goal];
- for(let i=5;i>=0;i--)plan[i]=rates[i]&&plan[i+1]!=null?plan[i+1]*100/rates[i]:null;
- const volume=(k,v,f)=>write(k,v,v==null?null:v/4,f);
- const percent=(k,v,f)=>write(k,v,v,f==null?null:f*100,4,'%');
- volume('b',budget,actual[8]);plan.forEach((v,i)=>{
- volume(i,v,counts[i]);let cost=ratio(budget,v);write('c'+i,cost,cost,ratio(actual[8],counts[i]),3);
- if(i<6)percent('r'+i,rates[i],ratio(counts[i+1],counts[i]))
+ const goal=$('#pgoal'),cap=$('#pcap'),valid=goal.validity.valid&&cap.validity.valid,g=+goal.value,b=g*+cap.value;
+ $('#pmonth').textContent=valid?money(b):'—';$('#pweek').textContent=valid?money(b/4):'—';
+ if(!valid||!cache.has('crm')){$('#phelp').textContent=valid?'Нет данных CRM':'Укажите целое число задатков и положительную стоимость.';for(const k of ['pgrid','avlines','avnote'])$('#'+k).textContent='';return}
+ const end=today(),a=planTotals(shift(end,-29),end),year=planTotals(first,archiveEnd),used=[],rates=[null],plan=Array(8).fill(null);
+ for(let i=1;i<8;i++){
+ let src=a;
+ if(!(a[i]>0&&a[i-1]>=a[i])){src=year;used.push(pn[i-1]+' → '+pn[i]+' ('+src[i]+' из '+src[i-1]+')')}
+ rates[i]=src[i]>0&&src[i-1]>=src[i]?src[i]/src[i-1]:null
+ }
+ plan[7]=g;
+ for(let i=6;i>=0;i--)if(rates[i+1]&&plan[i+1]!=null)plan[i]=plan[i+1]/rates[i+1];
+ const ceil=v=>Math.ceil(v-1e-8),line=vals=>vals.map(v=>'<span>'+v+'</span>').join('');
+ let html='<div class="prline">'+line(['Этап','Месяц','1 нед.','2 нед.','3 нед.','4 нед.'])+'</div>';
+ plan.forEach((v,i)=>{
+ let total=v==null?null:ceil(v),weeks=[1,2,3,4].map(j=>total==null?'—':n(Math.round(total*j/4)-Math.round(total*(j-1)/4)));
+ html+='<div class="prline '+(i>=4?'tone-'+pk[i]:'')+'">'+line([pn[i]+(i&&rates[i]?'<small>↳ '+pct(rates[i]*100)+'</small>':''),total==null?'—':n(total),...weeks])+'</div>'
  });
- for(let i=0;i<3;i++)percent('s'+i,plan[i+2]?goal*100/plan[i+2]:null,ratio(counts[6],counts[i+2]));
- volume('rev',goal&&avg?goal*avg:null,null);write('avg',avg,avg,null,2);
- const {views,ads,info}=avitoBasis();$('#avInfo').textContent=info;
- const per=ratio(views,ads),need=ratio(plan[1],per);write('av',per,per?per/4:null,null,2);write('ads',need?Math.ceil(need):null,need?Math.ceil(need/4):null,null);
- $('#ptotals').innerHTML=[['Лимит на месяц',budget?money(budget):'—','pblack'],['Квал-лиды',fmtPlan(plan[4]),'tone-q'],['Провести встреч',fmtPlan(plan[5]),'tone-done'],['Задатки · факт / план',fmtPlan(counts[6])+' / '+fmtPlan(goal),'tone-deals']].map(([t,v,k])=>'<div class="'+k+'">'+t+'<strong>'+v+'</strong></div>').join('');
- $('#phelp').textContent=fields.some(t=>!t.validity.valid)?'Проверьте выделенные поля. Конверсии должны быть больше 0 и до 100%.':planMsg||'';
+ $('#pgrid').innerHTML=html;
+ $('#phelp').textContent=(used.length?'По годовым данным · '+used.join(', ')+'. ':'')+'Проценты рассчитаны от предыдущего этапа. План распределён на четыре недели.';
+ const av=avitoBasis(),avg=av.ads&&av.views!=null?av.views/av.ads:null,need=avg>0&&plan[1]!=null?ceil(plan[1]/avg):null;
+ const fmtAv=v=>v==null?'—':v.toLocaleString('ru-RU',{maximumFractionDigits:2});
+ $('#avlines').innerHTML=[['Всего просмотров за 30 дней',a[1]],['Новых объявлений за 30 дней',av.ads],['Просмотров на объявление за 30 дней',avg],['Просмотров на объявление за неделю',avg==null?null:avg/4],['Опубликовать за 30 дней',need],['Опубликовать за неделю',need==null?null:ceil(need/4)]].map(([t,v])=>'<div class="avline"><span>'+t+'</span><b>'+fmtAv(v)+'</b></div>').join('');
+ $('#avnote').textContent=(av.views==null?'Нет полной статистики за 30 дней. ':'Среднее по новым размещениям · '+n(av.views)+' просмотров с даты публикации. ' )+'Один номер учитывается один раз.'+(av.unknown?' Без даты исключено '+av.unknown+'.':'')
 }
-function planSave(){planCompute();try{localStorage.setItem('ritex.model.v2',JSON.stringify(pkeys.map(k=>$('#'+k).value)))}catch{}}
-planSetup();planCompute();
-$('#planner').oninput=()=>{planMsg='';planSave()};
-$('#presetRates').onclick=()=>{if(!cache.has('crm'))return;let a=planTotals(from,to),miss=[];
- for(let i=0;i<6;i++){let x=a[pidx[i]],y=a[pidx[i+1]];if(x>0&&y>0&&y<=x)$('#pr'+i).value=+(100*y/x).toFixed(6);else miss.push(pnames[i]+' → '+pnames[i+1])}
- planMsg=miss.length?'Сохранены ручные значения для нулевых, недоступных или превышающих 100% конверсий · '+miss.join(', '):'Конверсии загружены за выбранный период.';planSave()};
+$('#planner').oninput=()=>{planCompute();if($('#pgoal').validity.valid&&$('#pcap').validity.valid)try{localStorage.setItem('ritex.twoInputs',JSON.stringify([$('#pgoal').value,$('#pcap').value]))}catch{}};
 for(let id of ['overviewTab','planTab'])$('#'+id).onclick=()=>{let on=id==='planTab';$('#list').hidden=on;$('#planner').hidden=!on;$('#csv').hidden=on;$('#overviewTab').setAttribute('aria-pressed',String(!on));$('#planTab').setAttribute('aria-pressed',String(on))};
 restoreRange();nav();loadPeriod();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('#modal').open){if(preset!=='custom')[from,to]=rangeFor(preset);loadPeriod()}});
