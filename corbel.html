@@ -1197,7 +1197,7 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
 .tv-cal-toolbar{justify-content:space-between;background:transparent;padding:12px 0;border:0}.tv-cal-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tv-cal-nav button{border:1px solid #d2dfd0;background:#fff;padding:6px 10px}.tv-calendar{display:grid;grid-template-columns:repeat(var(--tv-cols),minmax(130px,1fr));overflow:auto;border-top:1px solid #dce5d9;border-left:1px solid #dce5d9}.tv-calendar.month{grid-template-columns:repeat(7,minmax(130px,1fr))}.tv-day{min-height:120px;max-height:360px;overflow-y:auto;scrollbar-width:thin;padding:8px;border-right:1px solid #dce5d9;border-bottom:1px solid #dce5d9;min-width:0;background:#f9fbf7}.tv-day.today{background:#eaf4e5}.tv-day-head{font-size:13px;color:#536b5a}.tv-day .tv-card{padding:8px}.tv-day .tv-square-label{display:none}.tv-day .tv-title{font-size:12px;line-height:1.35}.tv-cal-note{font-size:12px;color:#75877a;margin:12px 0 0}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:640px){.tv-panel{padding:14px}.tv-toolbar{align-items:stretch}.tv-search{order:3;flex:1 1 100%}.tv-search input{width:100%}.tv-filter{margin-left:auto}.tv-matrix-grid{grid-template-columns:1fr}.tv-calendar,.tv-calendar.month{overflow-x:auto;grid-template-columns:repeat(var(--tv-cols),minmax(155px,1fr))}.tv-title{font-size:14px}}
 </style>
-<link rel="stylesheet" href="corbel-theme.css?v=1">
+<link rel="stylesheet" href="corbel-theme.css?v=3">
 </head>
 <body>
 <div id="login" hidden>
@@ -1212,6 +1212,7 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
 </div>
 <div class="app" id="app">
   <aside class="side" aria-label="Навигация">
+    <div class="cb-brand"><i></i>Агентство</div>
     <button class="sbtn" data-sect="an" aria-current="page" title="Обзор"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg><span class="lbl">Обзор</span></button>
     <button class="sbtn" data-sect="tasks" title="Задачи"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span class="lbl">Задачи</span></button>
     <button class="sbtn" data-sect="projects" title="Проекты"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg><span class="lbl">Проекты</span></button>
@@ -4005,5 +4006,6 @@ $('#logoutBtn').addEventListener('click', async () => { await sb.auth.signOut();
 
 <script src="dashboard-crm.js?v=3" defer></script>
 <script src="dashboard-overview.js?v=46" defer></script>
+<script src="corbel.js?v=3" defer></script>
 <script src="dashboard-dropdowns.js?v=2" defer></script>
 
