@@ -1,66 +1,28 @@
 (() => {
- let reportMode='summary';
- function funnel(section){
-  const table=section.querySelector('.channel-table');
-  if(!table)return;
-  const scroll=table.closest('.scroll');
-  const rows=[...table.tBodies[0].rows].filter(r=>!r.classList.contains('funnel-group'));
-  const config=months()[0]||{};
-  const defs=getFinanceRows(months()).filter(r=>!config.reportHidden?.includes(r.id));
-  if(rows.length!==defs.length)return;
-  const byId=new Map(defs.map((d,i)=>[d.id,rows[i]]));
-  const summary=document.createElement('div');
-  summary.className='cf-summary';
-  const tabs=document.createElement('div');
-  tabs.className='cb-tabs cf-tabs';
-  tabs.innerHTML='<button data-mode="summary">Обзор</button><button data-mode="table">Все показатели</button>';
-  function show(mode){
-   reportMode=mode;
-   scroll.hidden=mode!=='table';
-   summary.hidden=mode==='table';
-   for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
-  }
-  tabs.onclick=e=>{if(e.target.dataset.mode)show(e.target.dataset.mode)};
-  section.querySelector('.card-h h2').after(tabs);
-  scroll.before(summary);
-  const cell=(id,col)=>byId.get(id)?.cells[col];
-  const value=(id,col)=>esc(cell(id,col)?.textContent.trim()||'—');
-  const num=(id,col)=>{const raw=cell(id,col)?.dataset.value;return raw?Number(raw):null};
-  function field(id,col){
-   const td=cell(id,col);
-   if(!td)return '';
-   if(!td.matches('.finance-edit'))return '<b>'+value(id,col)+'</b>';
-   const name=byId.get(id).cells[0].textContent;
-   return `<button class="cf-edit" data-field="${id}" data-col="${col}" aria-label="${esc(name)} · ${esc(table.tHead.rows[0].cells[col].textContent)}" title="Изменить значение">${value(id,col)==='—'?'+':value(id,col)}</button>`;
-  }
-  const channels=[1,2].map(col=>{
-   const leads=num('leads',col);
-   const stages=[['leads','Лиды','leadCost'],['trials','Тест-драйвы','trialCost','leadTrialRate'],['deals','Сделки','cac','trialDealRate']];
-   const lines=stages.filter(([id])=>byId.has(id)).map(([id,title,cost,rate])=>{
-    const n=num(id,col);
-    const width=leads>0&&n!=null?Math.max(0,Math.min(100,n/leads*100)):0;
-    return `<div class="cf-step"><div>${title}${rate&&byId.has(rate)?`<small title="Конверсия с предыдущего этапа">↳ ${value(rate,col)}</small>`:''}</div>${field(id,col)}<span>${value(cost,col)}</span><i style="--share:${width}%"></i></div>`;
-   }).join('');
-   return `<article><header><h3>${esc(table.tHead.rows[0].cells[col].textContent)}</h3>${byId.has('budgetFunnel')?`<div>Бюджет ${field('budgetFunnel',col)}</div>`:''}</header>
-    <div class="cf-step cf-key"><span>Этап и конверсия</span><span>Кол-во</span><span>Цена за 1</span></div>${lines}
-    ${byId.has('leadDealRate')?`<footer>Лид → сделка <strong>${value('leadDealRate',col)}</strong></footer>`:''}</article>`;
-  }).join('');
-  const totals=['totalRevenue','totalExpenses','netProfit'].filter(id=>byId.has(id)).map(id=>`<div><span>${esc(byId.get(id).cells[0].textContent)}</span><strong>${value(id,1)}</strong></div>`).join('');
-  summary.innerHTML=`<div class="cf-pair">${channels}</div><div class="cf-sums">${totals}</div><div class="cf-note">Нажмите на число или «+» для ввода · Изменения сохраняются в этом браузере</div>`;
-  summary.onclick=e=>{
-   const b=e.target.closest('.cf-edit');
-   if(!b)return;
-   const td=cell(b.dataset.field,Number(b.dataset.col));
-   const host=document.createElement('div');
-   host.className='finance-edit cf-inline';
-   Object.assign(host.dataset,td.dataset);
-   b.replaceWith(host);
-   editFinanceCell(host);
-  };
-  show(reportMode);
+ function acquisition(){
+  const raw=months()[financeMonth]||{};
+  const channels=[['auto','Автообзвон'],['ref','Рекомендации']].map(([key,label])=>{
+   const data={...raw[key]};
+   for(const [id,field] of Object.entries({budgetFunnel:'budget',leads:'leads',trials:'td',deals:'sales'})){
+    const saved=localStorage.getItem(previewKey(key,id));
+    if(saved!==null)data[field]=JSON.parse(saved);
+    const v=data[field];
+    data[field]=v==null||v===''||!Number.isFinite(Number(v))?null:Number(v);
+   }
+   return {label,...data,...financeCalculated({auto:data})};
+  });
+  const fmt=(n,type)=>n==null?'—':type==='money'?rub(n):type==='rate'?financePercent.format(n*100)+'%':nf.format(n);
+  const rows=[['budget','Бюджет','money'],['leads','Лиды','count'],['leadCost','Цена лида','money'],['td','Тест-драйвы','count'],['leadTrialRate','Лид → тест-драйв','rate'],['trialCost','Цена тест-драйва','money'],['sales','Сделки','count'],['trialDealRate','Тест-драйв → сделка','rate'],['cac','Цена сделки','money'],['leadDealRate','Лид → сделка','rate']];
+  const options=MON_FULL.map((m,i)=>`<option value="${i}" ${financeMonth===i?'selected':''}>${esc(m)} ${YEAR}</option>`).join('');
+  const head=`<header><h2>Источники клиентов</h2><select data-finance-month aria-label="Месяц отчета">${options}</select></header>`;
+  const hasData=channels.some(c=>rows.some(([key])=>c[key]!=null));
+  if(!hasData)return `<section class="pane sources-panel">${head}<div class="sources-empty">За этот месяц нет данных по автообзвону и рекомендациям</div></section>`;
+  const total=channels.every(c=>c.leads!=null)?channels[0].leads+channels[1].leads:null;
+  const mix=total>0?`<div class="source-mix"><span style="width:${100*channels[0].leads/total}%"></span></div>`:'';
+  const columns=channels.map(c=>`<th scope="col">${c.label}${total>0?`<small>${fmt(c.leads/total,'rate')} лидов</small>`:''}</th>`).join('');
+  const body=rows.map(([key,title,type])=>`<tr class="${type==='count'?'source-main':''}"><th scope="row">${title}</th>${channels.map(c=>`<td>${fmt(c[key],type)}</td>`).join('')}</tr>`).join('');
+  return `<section class="pane sources-panel">${head}${mix}<table><thead><tr><th scope="col">${total!=null?'Лидов всего · '+nf.format(total):'Показатель'}</th>${columns}</tr></thead><tbody>${body}</tbody></table></section>`;
  }
-
-
  let metric="rev";
 renderOverview=function(){
  const el=document.getElementById('v-dash');
@@ -98,7 +60,7 @@ renderOverview=function(){
  <h3>${MON_FULL[financeMonth]} · ${YEAR}</h3>
  <div class="st-month">${Object.entries(labels).map(([k,name])=>`<div>${name}<strong>${period?.has?rub(period[k]):'—'}</strong></div>`).join('')}</div>
  </section>
- ${monthlyFinanceHTML()}
+ ${acquisition()}
  </div>
  <div class="st-work">
  <section class="pane st-goal"><header><h2>План продаж</h2><button data-go="salesplan">${MON_FULL[month]} ↗</button></header>
@@ -109,8 +71,7 @@ renderOverview=function(){
  <section class="pane"><header><h2>Ожидаемые оплаты</h2><button data-go="payments">Все ↗</button></header>
  ${due.sort((a,b)=>a.payDate.localeCompare(b.payDate)).slice(0,5).map(p=>`<div class="st-row"><span>${esc(p.name||'Проект')}<small class="${p.payDate<today?'urgent':''}">${esc(dayTitle(p.payDate))}</small></span><b>${p.check==null?'—':rub(p.check)}</b></div>`).join('')||'<p>Нет запланированных оплат</p>'}</section>
  </div></div>`;
- const report=el.querySelector('.monthly-finance');
- funnel(report);
+
  el.querySelector('.studio').onclick=e=>{
   const btn=e.target.closest('button');
   if(!btn)return;

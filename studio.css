@@ -135,3 +135,20 @@ body{background:radial-gradient(ellipse at 9% 0%,white,transparent 58%),#efefed!
 #app .studio .cf-edit:hover{background:#171717;color:white}
 #app .st-work button.st-row:hover{background:#f3f3f1}
 @media(max-width:720px){.st-quick{flex-wrap:nowrap;overflow:auto}.st-quick button{white-space:nowrap}.st-date{display:inline-block}}
+#app .sources-panel{display:flex;flex-direction:column;gap:14px}
+#app .sources-panel select{font:inherit;font-size:13px;padding:8px 14px;min-height:36px}
+.sources-panel table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.sources-panel :is(th,td){text-align:right;padding:7px 10px;color:#444;font-weight:500;line-height:1.28;white-space:normal}
+.sources-panel th:first-child{text-align:left;width:36%}
+.sources-panel thead th{color:#181818;font-weight:650;vertical-align:top}
+.sources-panel thead small{display:block;font-weight:450;margin-top:3px}
+.source-mix{height:8px;border-radius:20px;overflow:hidden;background:repeating-linear-gradient(135deg,#ccc 0 2px,#e6e6e4 2px 5px)}
+.source-mix span{display:block;height:100%;background:#191919}
+.sources-panel thead th:not(:first-child):before{content:'';display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;background:#191919}
+.sources-panel thead th:last-child:before{background:#ccc}
+.sources-panel .source-main>*{background:#f0f0ee;color:#171717;font-weight:680}
+.sources-panel .source-main th{border-radius:10px 0 0 10px}
+.sources-panel .source-main td:last-child{border-radius:0 10px 10px 0}
+.sources-panel tbody tr:hover>*{background:#e8e8e5}
+.sources-empty{margin:auto;text-align:center;padding:34px 14px;color:#666;max-width:380px}
+@media(max-width:600px){.sources-panel table{font-size:12px}.sources-panel :is(th,td){padding:8px 2px;overflow-wrap:anywhere}.sources-panel th:first-child{width:33%}.sources-panel thead th{font-size:11px}.sources-panel thead th:not(:first-child):before{display:block;margin:0 0 4px auto}}
