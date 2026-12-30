@@ -350,7 +350,20 @@ body:has(#planTab[aria-pressed=true]) #period,body:has(#planTab[aria-pressed=tru
 <h2>План на месяц</h2><div class="pnote" id="pdates"></div>
 <div class="goals"><label>Цель по задаткам<input id="pgoal" type="number" min="1" max="100000" required value="5"></label><label>Лимит за задаток, ₽<input id="pcap" type="number" step="0.01" min="0.01" max="1000000000" required value="25000"></label><div class="limit">Бюджет на месяц<b id="pmonth">—</b></div><div>Бюджет на неделю<b id="pweek">—</b></div></div>
 <div class="planbody"><div style="min-width:0"><h3>От показа до задатка</h3><div style="overflow:auto" id="pgrid"></div><div class="pnote" id="phelp"></div></div>
-<div class="pav"><h3>Воронка Авито</h3><div id="avlines"></div><div class="pnote" id="avnote"></div></div></div></section><div id="refreshStatus" role="status" hidden></div><section class="cb-pane" id="list">
+<div class="pav"><h3>Воронка Авито</h3><div id="avlines"></div><div class="pnote" id="avnote"></div></div></div></section><div id="refreshStatus" role="status" hidden></div><style>
+body:has(#planTab[aria-pressed=true]) #life,#life[hidden]{display:none}
+#life{flex:none;padding:14px 20px 16px;margin-bottom:12px}
+#life summary{cursor:pointer;font-size:16px;font-weight:650}
+#life summary span{font-size:12px;color:var(--cb-muted);font-weight:400;margin-left:12px}
+#lifeFlow{display:grid;grid-template-columns:1.15fr repeat(8,1fr);gap:7px;margin-top:11px;font-variant-numeric:tabular-nums}
+#lifeFlow>div{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:14px;background:var(--wash,var(--cb-well));color:var(--accent,var(--cb-text));font-size:12px}
+#lifeFlow .lifeCost{background:var(--cb-pill);color:var(--cb-on-pill)}
+#lifeFlow b{font-size:clamp(18px,1.3vw,24px);letter-spacing:-.03em}
+#lifeFlow small{font-size:12px;font-weight:550}
+@media(min-width:791px){body:has(#life[open]):has(#overviewTab[aria-pressed=true]) #list{min-height:460px}}
+@media(max-width:1250px){#lifeFlow{grid-template-columns:repeat(9,minmax(127px,1fr));overflow:auto}}
+@media(max-width:790px){#life{padding:12px}#life summary span{display:block;margin:4px 0}#lifeFlow{grid-template-columns:repeat(3,1fr);gap:5px}#lifeFlow>div{padding:8px;font-size:11px}#lifeFlow b{font-size:16px}}
+</style><details class="cb-pane" id="life" open hidden><summary>За весь период <span id="lifeDates"></span><span>↳ Конверсия с предыдущего этапа</span></summary><div id="lifeFlow"></div></details><section class="cb-pane" id="list">
 <div class="between tabletop"><div class="flex"><h1>Объявления</h1><span class="count" id="count" aria-live="polite"></span></div>
 <div class="tools flex">
 <input type="search" placeholder="Номер или заголовок" aria-label="Поиск по объявлениям" id="search">
@@ -539,7 +552,7 @@ async function loadPeriod(){
  if(cache.has('crm'))state=periodRows(cache,from,to);
  else if(from===first&&to===archiveEnd)state={rows:BASE,complete:true,archive:true};
  else state={rows:[],complete:false,gaps:[]};
- DATA=state.rows;planInit(failed);unavailable=!state.complete;partial=!state.archive;
+ DATA=state.rows;planInit(failed);lifetime(failed);unavailable=!state.complete;partial=!state.archive;
  let msg=state.archive?'Авито · годовая выгрузка':state.complete?'Авито · '+stamp(state.asOf):'Авито · загружается история. Пока показаны только события CRM.';
  msg+='  ·  CRM '+(state.crmAt?stamp(state.crmAt):'29.12.2026')+' МСК';
  if(failed)msg=cache.size?'Нет связи. Показаны сохранённые данные. '+msg:state.archive?'Нет связи. Использована сохранённая годовая выгрузка.':'Не удалось загрузить период. Повторите запрос.';
@@ -626,6 +639,19 @@ document.addEventListener('click',e=>{
 $('#modal').addEventListener('close',()=>$('#modal').classList.remove('picker'));
 $('#search').oninput=table;$('#filter').onchange=table;
 const pk=['impressions','views','contacts','leads','q','meeting','done','deals'],pn=['Показы','Просмотры','Контакты','Лиды','Квал-лиды','Назначено','Проведено','Задатки'];
+function lifetime(stale){
+ const box=$('#life');if(!cache.has('crm')){box.hidden=true;return}
+ const totals=planTotals(first,archiveEnd),now=today();
+ let end=archiveEnd;
+ for(let day=shift(archiveEnd,1);day<=now;day=shift(day,1)){
+ if(!cache.has(day))break;
+ const extra=planTotals(day,day);extra.forEach((v,i)=>totals[i]+=v);end=day
+ }
+ const labels=['Показы','Просмотры','Контакты','Лиды','Квал-лиды','Назначено встреч','Проведено встреч','Задатки'];
+ $('#lifeDates').textContent=formatDate(first)+' — '+formatDate(end)+(end<now?' · по последнему полному периоду':'')+(stale?' · сохранённые данные':'');
+ $('#lifeFlow').innerHTML='<div class="lifeCost"><span>Расход</span><b>'+money(totals[8])+'</b></div>'+labels.map((label,i)=>'<div class="tone-'+pk[i]+'"><span>'+label+'</span><b>'+n(totals[i])+'</b>'+(i?'<small title="'+labels[i-1]+' → '+label+'">↳ '+(totals[i-1]?pct(100*totals[i]/totals[i-1]):'—')+'</small>':'')+'</div>').join('');
+ box.hidden=false
+}
 function planTotals(a,b){
  const s=periodRows(cache,a,b);
  return [...pk,'spend'].map((k,i)=>!s.complete&&(i<3||i===8)?null:s.rows.reduce((t,r)=>t+(r[k]||0),0))
