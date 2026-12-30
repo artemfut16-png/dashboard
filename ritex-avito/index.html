@@ -321,11 +321,20 @@ td:first-child .between{gap:5px}.price{display:inline-block;margin-bottom:2px}.m
 @media(max-width:790px){.pmetric{grid-template-columns:1fr 1fr;gap:7px}.pmetric>div{padding:10px;font-size:12px}#planner{overflow:visible}.pnav{margin:auto}#monthfacts{font-size:12px;gap:5px 10px}}
 </style>
 <div id="monthbar"><nav class="pnav"><button id="overviewTab" aria-pressed="true">Обзор</button><button id="planTab" aria-pressed="false">Декомпозиция</button></nav><div id="monthfacts">Загружаю итоги месяца…</div></div>
+<style>
+#planner .pcontrols{gap:16px;align-items:end}#planner label{display:grid;font-size:13px;gap:5px}#planner input{width:128px;font-size:16px;font-weight:600;background:var(--cb-well)}#planner input:focus{outline:2px solid var(--book)}
+#planner .calc{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);align-items:center;text-align:right;padding:9px 14px;gap:6px;border-bottom:1px solid var(--cb-line,#8882);font-size:14px;font-variant-numeric:tabular-nums}
+#planner .calc>:first-child{text-align:left}#planner .calc input{max-width:100%;width:95px;padding:6px}
+#planner .major{background:var(--wash,var(--cb-well));color:var(--accent,var(--cb-text));font-weight:700;border-radius:10px}
+#planner .minor{color:var(--cb-muted);font-size:13px}#planner h3{margin:22px 0 9px}#planner .calcHead{color:var(--cb-muted);font-weight:600}#planner .calc span{overflow-wrap:anywhere}
+@media(max-width:700px){#planner .calc{padding:9px 3px;font-size:11px;gap:3px;grid-template-columns:1.55fr 1fr 1fr 1fr}#planner .calc input{font-size:13px;padding:4px}#planner .pcontrols h2{width:100%}#planner .pcontrols{gap:10px}#planner label{max-width:47%}#planner label input{max-width:100%}}
+</style>
 <section class="cb-pane" id="planner" hidden>
-<div class="pcontrols"><h2>План на месяц</h2><label>Цель по задаткам <input id="pgoal" type="number" min="1" max="10000" value="1" required></label><label>База <select id="pbasis"><option value="year">Годовая выгрузка</option><option value="range">Выбранный период</option></select></label><button id="presetRates">Вернуть фактические</button></div>
+<div class="pcontrols"><h2>Декомпозиция</h2><label>Задатков в месяц<input id="pgoal" type="number" min="1" max="100000" required></label><label>Макс. за задаток, ₽<input id="pcap" type="number" min="0.01" step="0.01" max="1000000000" required></label><label>Средний чек, ₽<input id="pcheck" type="number" min="0" step="0.01" placeholder="Не задан"></label><button id="presetRates">Взять конверсии за период</button></div>
 <p class="pnote" id="pdates"></p><div id="ptotals" class="pmetric"></div>
-<div style="overflow:auto"><div id="pgrid"></div></div>
-<p class="pnote" id="phelp"></p><p class="pnote">Каждая конверсия ведёт к следующей строке. План округляется вверх на каждом этапе. Факт учитывает даты событий по всем объявлениям Авито. Сделка учитывается по дате получения задатка. События могут относиться к лидам прошлых месяцев. Расчёт ориентировочный.</p></section><div id="refreshStatus" role="status" hidden></div><section class="cb-pane" id="list">
+<div class="pcontrols"><label>Просмотров за 30 дней<input id="pviews" type="number" min="1" placeholder="Введите"></label><label>Новых объявлений за 30 дней<input id="pads" type="number" min="1" placeholder="Введите"></label></div>
+<p class="pnote" id="phelp" role="status"></p><div id="pgrid"></div>
+<p class="pnote">Неделя — ¼ месяца. Объёмы округлены до ближайшего целого, требуемые объявления — вверх. Расчёты используют полную точность. КЭВ — проведённая встреча. Плановая выручка предполагает, что каждый задаток приведёт к продаже по среднему чеку. Оценка числа объявлений предполагает одинаковую отдачу новых объявлений. Факт месяца включает все объявления проекта.</p></section><div id="refreshStatus" role="status" hidden></div><section class="cb-pane" id="list">
 <div class="between tabletop"><div class="flex"><h1>Объявления</h1><span class="count" id="count" aria-live="polite"></span></div>
 <div class="tools flex">
 <input type="search" placeholder="Номер или заголовок" aria-label="Поиск по объявлениям" id="search">
@@ -601,39 +610,61 @@ document.addEventListener('click',e=>{
 $('#modal').addEventListener('close',()=>$('#modal').classList.remove('picker'));
 $('#search').oninput=table;$('#filter').onchange=table;
 const pk=['impressions','views','contacts','leads','q','meeting','done','deals'],pn=['Показы','Просмотры','Контакты','Лиды','Квал-лиды','Назначено','Проведено','Задатки'];
-let customPlan={},planBase,monthActual,planKey;
-try{$('#pgoal').value=localStorage.getItem('ritex.goal')||1;customPlan=JSON.parse(localStorage.getItem('ritex.plan')||'{}')}catch{}
 function planTotals(a,b){
  const s=periodRows(cache,a,b);
  return [...pk,'spend'].map((k,i)=>!s.complete&&(i<3||i===8)?null:s.rows.reduce((t,r)=>t+(r[k]||0),0))
 }
+let monthActual,planMsg='';
+const pnames=['Показы','Просмотры','Контакты','Лиды','Квал-лиды','КЭВ · проведено встреч','Задатки'],pcost=['показа','просмотра','контакта','лида','квал-лида','встречи','задатка'],pidx=[0,1,2,3,4,6,7],pkeys=['pgoal','pcap','pcheck','pviews','pads','pr0','pr1','pr2','pr3','pr4','pr5'];
+function planSetup(){
+ let html='<div class="calc calcHead"><span>Показатель</span><span>Месяц</span><span>Неделя</span><span>Факт месяца</span></div>';
+ const line=(k,title,cls='',edit='')=>{html+='<div class="calc '+cls+'"><span>'+title+'</span>'+(edit||'<span id="ma'+k+'"></span>')+'<span id="we'+k+'"></span><span id="fa'+k+'"></span></div>'};
+ html+='<h3>Маркетинг</h3>';line('b','Бюджет, ₽','major');
+ pnames.forEach((v,i)=>{
+ line(i,v,'major tone-'+pk[pidx[i]]);line('c'+i,'Стоимость '+pcost[i]+', ₽','minor');
+ if(i===4)html+='<h3>Продажи</h3>';
+ if(i<6){let label=['Показ → просмотр','Просмотр → контакт','Контакт → лид','Лид → квал','Квал → встреча','Встреча → задаток'][i];line('r'+i,label+', %','minor','<span><input id="pr'+i+'" aria-label="'+label+', %" type="number" step="any" min="0.000001" max="100" required></span>')}
+ });
+ html+='<h3>Итого</h3>';['Контакт','Лид','Квал-лид'].forEach((v,i)=>line('s'+i,v+' → задаток'));line('rev','Выручка, ₽','major');line('avg','Средний чек, ₽');
+ html+='<h3>Воронка Авито</h3>';line('av','Просмотры на объявление');line('ads','Нужно объявлений','major');
+ $('#pgrid').innerHTML=html;
+ let saved;try{saved=JSON.parse(localStorage.getItem('ritex.model.v2'))}catch{}
+ pkeys.forEach((k,i)=>$('#'+k).value=saved?.[i]??[5,25000,600000,1000,30,23,3.85,50,30,10,10][i]);
+}
 function planInit(stale=false){
- if(!cache.has('crm')){$('#monthfacts').textContent='Нет данных за месяц';$('#phelp').textContent='Обновите данные для расчёта';return}
- const [a,b]=rangeFor('month'),year=$('#pbasis').value==='year',x=year?first:from,y=year?archiveEnd:to;
- planKey=x+'_'+y;monthActual=planTotals(a,b);planBase=planTotals(x,y);
- const m=monthActual;
+ if(cache.has('crm')){
+ const [a,b]=rangeFor('month'),m=monthActual=planTotals(a,b);
  $('#monthfacts').innerHTML='<b>'+formatDate(a).slice(0,5)+' – '+formatDate(b).slice(0,5)+' · весь проект</b>'+(stale?'Офлайн · ':'')+(m[8]==null?'Расход —':money(m[8]))+[2,3,4,5,6,7].map(i=>'<span class="tone-'+pk[i]+'">'+pn[i]+' <b>'+(m[i]==null?'—':n(m[i]))+'</b></span>').join('');
- $('#pdates').textContent='База расчёта '+formatDate(x)+' — '+formatDate(y)+' · Факт и остаток за '+formatDate(a)+' — '+formatDate(b)+' · Все объявления';
- let grid='<div class="prow">'+['Этап','Факт базы','В следующий, %','План','Факт месяца','Осталось'].map(t=>'<span>'+t+'</span>').join('')+'</div>';
- pn.forEach((name,i)=>{
- const rate=planBase[i]>0&&planBase[i+1]!=null?100*planBase[i+1]/planBase[i]:0;
- const v=customPlan[planKey]?.[i]??(rate>0&&rate<=100?+rate.toFixed(5):'');
- grid+='<div class="prow tone-'+pk[i]+'"><b>'+name+'</b><span>'+(planBase[i]==null?'—':n(planBase[i]))+'</span><span>'+(i===7?'—':'<input aria-label="'+name+' → '+pn[i+1]+', %" id="pr'+i+'" type="number" step="any" min="0.00001" max="100" required placeholder="Введите" value="'+(v===''?'':Number(v))+'">')+'</span><strong id="pp'+i+'"></strong><span>'+ (m[i]==null?'—':n(m[i]))+'</span><span id="pl'+i+'"></span></div>'
- });$('#pgrid').innerHTML=grid;planCompute()
+ }else $('#monthfacts').textContent='Нет данных за месяц';
+ $('#presetRates').disabled=!cache.has('crm');
+ $('#pdates').textContent='Период для загрузки конверсий '+formatDate(from)+' — '+formatDate(to)+'. Начальные значения — пример. Изменения сохраняются в этом браузере.';
+ planCompute()
 }
 function planCompute(){
- if(!planBase)return;
- let m=monthActual,p=[],goal=$('#pgoal'),ok=goal.validity.valid;
- p[7]=ok?+goal.value:null;
- for(let i=6;i>=0;i--){let el=$('#pr'+i);p[i]=el.validity.valid&&p[i+1]!=null?Math.ceil((planBase[i]>0&&planBase[i+1]>0&&+el.value===+(100*planBase[i+1]/planBase[i]).toFixed(5)?p[i+1]*planBase[i]/planBase[i+1]:p[i+1]*100/+el.value)-1e-9):null;if(!Number.isSafeInteger(p[i]))p[i]=null}
- p.forEach((v,i)=>{$('#pp'+i).textContent=v==null?'—':n(v);$('#pl'+i).innerHTML=v==null||m[i]==null?'—':n(Math.max(0,v-m[i]))+'<i style="--progress:'+Math.min(100,100*m[i]/v)+'%"></i>'});
- let c=planBase[2]>0&&planBase[8]>0?planBase[8]/planBase[2]:null,budget=c&&p[2]?c*p[2]:null;
- $('#ptotals').innerHTML=[['Плановый бюджет',budget?money(budget):'—','pblack'],['За контакт по базе',c?money(c):'—',''],['Провести встреч',p[6]??'—','tone-done'],['Получено задатков',m[7]+' из '+(p[7]??'—'),'tone-deals']].map(([t,v,k])=>'<div class="'+k+'">'+t+'<strong>'+v+'</strong></div>').join('');
- $('#phelp').textContent=(!ok?'Укажите целую цель от 1 до 10 000. ':p[0]==null?'Заполните недостающие конверсии от 0 до 100% (исключая ноль). ':'')+(c?'Бюджет = план контактов × стоимость контакта по базе.':'Недостаточно данных Авито для расчёта бюджета.');
+ const fields=pkeys.map(k=>$('#'+k)),[goal,cap,avg,views,ads,...rates]=fields.map(t=>t.validity.valid&&t.value!==''?Number(t.value):null);
+ const fmtPlan=(v,d=0)=>Number.isFinite(v)?v.toLocaleString('ru-RU',{maximumFractionDigits:d}):'—';
+ const ratio=(x,y)=>x!=null&&y>0?x/y:null;
+ const write=(k,m,w,f,d=0,s='')=>{for(let [prefix,v] of [['ma',m],['we',w],['fa',f]]){let el=$('#'+prefix+k);if(el)el.textContent=fmtPlan(v,d)+(v==null?'':s)}};
+ const budget=goal&&cap?goal*cap:null,actual=monthActual||[],counts=pidx.map(i=>actual[i]),plan=[,,,,,,goal];
+ for(let i=5;i>=0;i--)plan[i]=rates[i]&&plan[i+1]!=null?plan[i+1]*100/rates[i]:null;
+ const volume=(k,v,f)=>write(k,v,v==null?null:v/4,f);
+ const percent=(k,v,f)=>write(k,v,v,f==null?null:f*100,4,'%');
+ volume('b',budget,actual[8]);plan.forEach((v,i)=>{
+ volume(i,v,counts[i]);let cost=ratio(budget,v);write('c'+i,cost,cost,ratio(actual[8],counts[i]),3);
+ if(i<6)percent('r'+i,rates[i],ratio(counts[i+1],counts[i]))
+ });
+ for(let i=0;i<3;i++)percent('s'+i,plan[i+2]?goal*100/plan[i+2]:null,ratio(counts[6],counts[i+2]));
+ volume('rev',goal&&avg?goal*avg:null,null);write('avg',avg,avg,null,2);
+ const per=ratio(views,ads),need=ratio(plan[1],per);write('av',per,per?per/4:null,null,2);write('ads',need?Math.ceil(need):null,need?Math.ceil(need/4):null,null);
+ $('#ptotals').innerHTML=[['Лимит на месяц',budget?money(budget):'—','pblack'],['Квал-лиды',fmtPlan(plan[4]),'tone-q'],['Провести встреч',fmtPlan(plan[5]),'tone-done'],['Задатки · факт / план',fmtPlan(counts[6])+' / '+fmtPlan(goal),'tone-deals']].map(([t,v,k])=>'<div class="'+k+'">'+t+'<strong>'+v+'</strong></div>').join('');
+ $('#phelp').textContent=fields.some(t=>!t.validity.valid)?'Проверьте выделенные поля. Конверсии должны быть больше 0 и до 100%.':planMsg||'Введите просмотры и число новых объявлений за одни и те же 30 дней.';
 }
-$('#planner').oninput=e=>{let t=e.target;if(t.id==='pbasis')return;if(!planBase)return;planCompute();try{if(t.id==='pgoal'&&t.validity.valid)localStorage.setItem('ritex.goal',t.value);if(/^pr[0-6]$/.test(t.id)&&t.validity.valid){(customPlan[planKey]??={})[t.id.slice(2)]=+t.value;localStorage.setItem('ritex.plan',JSON.stringify(customPlan))}}catch{}};
-$('#pbasis').onchange=()=>planInit();
-$('#presetRates').onclick=()=>{delete customPlan[planKey];try{localStorage.setItem('ritex.plan',JSON.stringify(customPlan))}catch{}planInit()};
+function planSave(){planCompute();try{localStorage.setItem('ritex.model.v2',JSON.stringify(pkeys.map(k=>$('#'+k).value)))}catch{}}
+planSetup();planCompute();
+$('#planner').oninput=()=>{planMsg='';planSave()};
+$('#presetRates').onclick=()=>{if(!cache.has('crm'))return;let a=planTotals(from,to),miss=[];
+ for(let i=0;i<6;i++){let x=a[pidx[i]],y=a[pidx[i+1]];if(x>0&&y>0&&y<=x)$('#pr'+i).value=+(100*y/x).toFixed(6);else miss.push(pnames[i]+' → '+pnames[i+1])}
+ planMsg=miss.length?'Сохранены ручные значения для нулевых, недоступных или превышающих 100% конверсий · '+miss.join(', '):'Конверсии загружены за выбранный период.';planSave()};
 for(let id of ['overviewTab','planTab'])$('#'+id).onclick=()=>{let on=id==='planTab';$('#list').hidden=on;$('#planner').hidden=!on;$('#csv').hidden=on;$('#overviewTab').setAttribute('aria-pressed',String(!on));$('#planTab').setAttribute('aria-pressed',String(on))};
 restoreRange();nav();loadPeriod();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('#modal').open){if(preset!=='custom')[from,to]=rangeFor(preset);loadPeriod()}});
