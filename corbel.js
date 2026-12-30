@@ -17,6 +17,67 @@
    else {financeMonth=Number(btn.dataset.period);renderDash();document.querySelector('#v-dash .monthly-finance')?.scrollIntoView({behavior:'smooth'});}
   };
  }
+ let reportMode='summary';
+ function funnel(section){
+  const table=section.querySelector('.channel-table');
+  if(!table)return;
+  const scroll=table.closest('.scroll');
+  const rows=[...table.tBodies[0].rows].filter(r=>!r.classList.contains('funnel-group'));
+  const config=months()[0]||{};
+  const defs=getFinanceRows(months()).filter(r=>!config.reportHidden?.includes(r.id));
+  if(rows.length!==defs.length)return;
+  const byId=new Map(defs.map((d,i)=>[d.id,rows[i]]));
+  const summary=document.createElement('div');
+  summary.className='cf-summary';
+  const tabs=document.createElement('div');
+  tabs.className='cb-tabs cf-tabs';
+  tabs.innerHTML='<button data-mode="summary">Обзор</button><button data-mode="table">Все показатели</button>';
+  function show(mode){
+   reportMode=mode;
+   scroll.hidden=mode!=='table';
+   summary.hidden=mode==='table';
+   for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+  }
+  tabs.onclick=e=>{if(e.target.dataset.mode)show(e.target.dataset.mode)};
+  section.querySelector('.card-h h2').after(tabs);
+  scroll.before(summary);
+  const cell=(id,col)=>byId.get(id)?.cells[col];
+  const value=(id,col)=>esc(cell(id,col)?.textContent.trim()||'—');
+  const num=(id,col)=>{const raw=cell(id,col)?.dataset.value;return raw?Number(raw):null};
+  function field(id,col){
+   const td=cell(id,col);
+   if(!td)return '';
+   if(!td.matches('.finance-edit'))return '<b>'+value(id,col)+'</b>';
+   const name=byId.get(id).cells[0].textContent;
+   return `<button class="cf-edit" data-field="${id}" data-col="${col}" aria-label="${esc(name)} · ${esc(table.tHead.rows[0].cells[col].textContent)}" title="Изменить значение">${value(id,col)==='—'?'+':value(id,col)}</button>`;
+  }
+  const channels=[1,2].map(col=>{
+   const leads=num('leads',col);
+   const stages=[['leads','Лиды','leadCost'],['trials','Тест-драйвы','trialCost','leadTrialRate'],['deals','Сделки','cac','trialDealRate']];
+   const lines=stages.filter(([id])=>byId.has(id)).map(([id,title,cost,rate])=>{
+    const n=num(id,col);
+    const width=leads>0&&n!=null?Math.max(0,Math.min(100,n/leads*100)):0;
+    return `<div class="cf-step"><div>${title}${rate&&byId.has(rate)?`<small title="Конверсия с предыдущего этапа">↳ ${value(rate,col)}</small>`:''}</div>${field(id,col)}<span>${value(cost,col)}</span><i style="--share:${width}%"></i></div>`;
+   }).join('');
+   return `<article><header><h3>${esc(table.tHead.rows[0].cells[col].textContent)}</h3>${byId.has('budgetFunnel')?`<div>Бюджет ${field('budgetFunnel',col)}</div>`:''}</header>
+    <div class="cf-step cf-key"><span>Этап и конверсия</span><span>Кол-во</span><span>Цена за 1</span></div>${lines}
+    ${byId.has('leadDealRate')?`<footer>Лид → сделка <strong>${value('leadDealRate',col)}</strong></footer>`:''}</article>`;
+  }).join('');
+  const totals=['totalRevenue','totalExpenses','netProfit'].filter(id=>byId.has(id)).map(id=>`<div><span>${esc(byId.get(id).cells[0].textContent)}</span><strong>${value(id,1)}</strong></div>`).join('');
+  summary.innerHTML=`<div class="cf-pair">${channels}</div><div class="cf-sums">${totals}</div><div class="cf-note">Нажмите на число или «+» для ввода · Изменения сохраняются в этом браузере</div>`;
+  summary.onclick=e=>{
+   const b=e.target.closest('.cf-edit');
+   if(!b)return;
+   const td=cell(b.dataset.field,Number(b.dataset.col));
+   const host=document.createElement('div');
+   host.className='finance-edit cf-inline';
+   Object.assign(host.dataset,td.dataset);
+   b.replaceWith(host);
+   editFinanceCell(host);
+  };
+  show(reportMode);
+ }
+
  function upgrade(){
   const root=document.querySelector('#v-dash .home-overview');
   if(!root || root.querySelector('.cb-grid'))return;
@@ -57,7 +118,7 @@
   queue.querySelector('button').onclick=()=>document.querySelector('.side [data-sect=tasks]').click();
   grid.append(chart,plan,queue,payments);
   root.replaceChildren(heading,tiles,grid);
-  if(finance)root.append(finance);
+  if(finance){root.append(finance);funnel(finance);}
  }
  renderOverview=function(){original();upgrade()};
  upgrade();
