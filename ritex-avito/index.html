@@ -323,18 +323,18 @@ td:first-child .between{gap:5px}.price{display:inline-block;margin-bottom:2px}.m
 <div id="monthbar"><nav class="pnav"><button id="overviewTab" aria-pressed="true">Обзор</button><button id="planTab" aria-pressed="false">Декомпозиция</button></nav></div>
 <style>
 #planner .pcontrols{gap:16px;align-items:end}#planner label{display:grid;font-size:13px;gap:5px}#planner input{width:128px;font-size:16px;font-weight:600;background:var(--cb-well)}#planner input:focus{outline:2px solid var(--book)}
-#planner .calc{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);align-items:center;text-align:right;padding:9px 14px;gap:6px;border-bottom:1px solid var(--cb-line,#8882);font-size:14px;font-variant-numeric:tabular-nums}
+#planner .calc{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr) minmax(0,1fr);align-items:center;text-align:right;padding:9px 14px;gap:6px;border-bottom:1px solid var(--cb-line,#8882);font-size:14px;font-variant-numeric:tabular-nums}
 #planner .calc>:first-child{text-align:left}#planner .calc input{max-width:100%;width:95px;padding:6px}
 #planner .major{background:var(--wash,var(--cb-well));color:var(--accent,var(--cb-text));font-weight:700;border-radius:10px}
 #planner .minor{color:var(--cb-muted);font-size:13px}#planner h3{margin:22px 0 9px}#planner .calcHead{color:var(--cb-muted);font-weight:600}#planner .calc span{overflow-wrap:anywhere}
-@media(max-width:700px){#planner .calc{padding:9px 3px;font-size:11px;gap:3px;grid-template-columns:1.55fr 1fr 1fr 1fr}#planner .calc input{font-size:13px;padding:4px}#planner .pcontrols h2{width:100%}#planner .pcontrols{gap:10px}#planner label{max-width:47%}#planner label input{max-width:100%}}
+@media(max-width:700px){#planner .calc{padding:9px 3px;font-size:11px;gap:3px;grid-template-columns:1.55fr 1fr 1fr}#planner .calc input{font-size:13px;padding:4px}#planner .pcontrols h2{width:100%}#planner .pcontrols{gap:10px}#planner label{max-width:47%}#planner label input{max-width:100%}}
 </style>
 <section class="cb-pane" id="planner" hidden>
 <div class="pcontrols"><h2>Декомпозиция</h2><label>Задатков в месяц<input id="pgoal" type="number" min="1" max="100000" required></label><label>Макс. за задаток, ₽<input id="pcap" type="number" min="0.01" step="0.01" max="1000000000" required></label><label>Средний чек, ₽<input id="pcheck" type="number" min="0" step="0.01" placeholder="Не задан"></label><button id="presetRates">Взять конверсии за период</button></div>
 <p class="pnote" id="pdates"></p><div id="ptotals" class="pmetric"></div>
 <div class="pcontrols"><label>Просмотров за 30 дней<input id="pviews" type="number" min="1" placeholder="Введите"></label><label>Новых объявлений за 30 дней<input id="pads" type="number" min="1" placeholder="Введите"></label></div>
 <p class="pnote" id="phelp" role="status"></p><div id="pgrid"></div>
-<p class="pnote">Неделя — ¼ месяца. Объёмы округлены до ближайшего целого, требуемые объявления — вверх. Расчёты используют полную точность. КЭВ — проведённая встреча. Плановая выручка предполагает, что каждый задаток приведёт к продаже по среднему чеку. Оценка числа объявлений предполагает одинаковую отдачу новых объявлений. Факт месяца включает все объявления проекта.</p></section><div id="refreshStatus" role="status" hidden></div><section class="cb-pane" id="list">
+<p class="pnote">Неделя — ¼ месяца. Объёмы округлены до ближайшего целого, требуемые объявления — вверх. Расчёты используют полную точность. КЭВ — проведённая встреча. Плановая выручка предполагает, что каждый задаток приведёт к продаже по среднему чеку. Оценка числа объявлений предполагает одинаковую отдачу новых объявлений.</p></section><div id="refreshStatus" role="status" hidden></div><section class="cb-pane" id="list">
 <div class="between tabletop"><div class="flex"><h1>Объявления</h1><span class="count" id="count" aria-live="polite"></span></div>
 <div class="tools flex">
 <input type="search" placeholder="Номер или заголовок" aria-label="Поиск по объявлениям" id="search">
@@ -617,8 +617,8 @@ function planTotals(a,b){
 let monthActual,planMsg='';
 const pnames=['Показы','Просмотры','Контакты','Лиды','Квал-лиды','КЭВ · проведено встреч','Задатки'],pcost=['показа','просмотра','контакта','лида','квал-лида','встречи','задатка'],pidx=[0,1,2,3,4,6,7],pkeys=['pgoal','pcap','pcheck','pviews','pads','pr0','pr1','pr2','pr3','pr4','pr5'];
 function planSetup(){
- let html='<div class="calc calcHead"><span>Показатель</span><span>Месяц</span><span>Неделя</span><span>Факт месяца</span></div>';
- const line=(k,title,cls='',edit='')=>{html+='<div class="calc '+cls+'"><span>'+title+'</span>'+(edit||'<span id="ma'+k+'"></span>')+'<span id="we'+k+'"></span><span id="fa'+k+'"></span></div>'};
+ let html='<div class="calc calcHead"><span>Показатель</span><span>Месяц</span><span>Неделя</span></div>';
+ const line=(k,title,cls='',edit='')=>{html+='<div class="calc '+cls+'"><span>'+title+'</span>'+(edit||'<span id="ma'+k+'"></span>')+'<span id="we'+k+'"></span></div>'};
  html+='<h3>Маркетинг</h3>';line('b','Бюджет, ₽','major');
  pnames.forEach((v,i)=>{
  line(i,v,'major tone-'+pk[pidx[i]]);line('c'+i,'Стоимость '+pcost[i]+', ₽','minor');
@@ -643,7 +643,7 @@ function planCompute(){
  const fields=pkeys.map(k=>$('#'+k)),[goal,cap,avg,views,ads,...rates]=fields.map(t=>t.validity.valid&&t.value!==''?Number(t.value):null);
  const fmtPlan=(v,d=0)=>Number.isFinite(v)?v.toLocaleString('ru-RU',{maximumFractionDigits:d}):'—';
  const ratio=(x,y)=>x!=null&&y>0?x/y:null;
- const write=(k,m,w,f,d=0,s='')=>{for(let [prefix,v] of [['ma',m],['we',w],['fa',f]]){let el=$('#'+prefix+k);if(el)el.textContent=fmtPlan(v,d)+(v==null?'':s)}};
+ const write=(k,m,w,f,d=0,s='')=>{for(let [prefix,v] of [['ma',m],['we',w]]){let el=$('#'+prefix+k);if(el)el.textContent=fmtPlan(v,d)+(v==null?'':s)}};
  const budget=goal&&cap?goal*cap:null,actual=monthActual||[],counts=pidx.map(i=>actual[i]),plan=[,,,,,,goal];
  for(let i=5;i>=0;i--)plan[i]=rates[i]&&plan[i+1]!=null?plan[i+1]*100/rates[i]:null;
  const volume=(k,v,f)=>write(k,v,v==null?null:v/4,f);
