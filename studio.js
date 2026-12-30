@@ -2,10 +2,8 @@
  function acquisition(){
   const raw=months()[financeMonth]||{};
   const channels=[['auto','Автообзвон'],['ref','Рекомендации']].map(([key,label])=>{
-   const data={...raw[key]};
+   const data={...raw[key]}; if(key==="ref" && !Object.hasOwn(data,"leads"))data.leads=data.in;
    for(const [id,field] of Object.entries({budgetFunnel:'budget',leads:'leads',trials:'td',deals:'sales'})){
-    const saved=localStorage.getItem(previewKey(key,id));
-    if(saved!==null)data[field]=JSON.parse(saved);
     const v=data[field];
     data[field]=v==null||v===''||!Number.isFinite(Number(v))?null:Number(v);
    }
@@ -14,7 +12,7 @@
   const fmt=(n,type)=>n==null?'—':type==='money'?rub(n):type==='rate'?financePercent.format(n*100)+'%':nf.format(n);
   const rows=[['budget','Бюджет','money'],['leads','Лиды','count'],['leadCost','Цена лида','money'],['td','Тест-драйвы','count'],['leadTrialRate','Лид → тест-драйв','rate'],['trialCost','Цена тест-драйва','money'],['sales','Сделки','count'],['trialDealRate','Тест-драйв → сделка','rate'],['cac','Цена сделки','money'],['leadDealRate','Лид → сделка','rate']];
   const options=MON_FULL.map((m,i)=>`<option value="${i}" ${financeMonth===i?'selected':''}>${esc(m)} ${YEAR}</option>`).join('');
-  const head=`<header><h2>Источники клиентов</h2><select data-finance-month aria-label="Месяц отчета">${options}</select></header>`;
+  const head=`<header><h2>Источники клиентов</h2><button data-go="funnel">Воронка ↗</button><select data-finance-month aria-label="Месяц отчета">${options}</select></header>`;
   const hasData=channels.some(c=>rows.some(([key])=>c[key]!=null));
   if(!hasData)return `<section class="pane sources-panel">${head}<div class="sources-empty">За этот месяц нет данных по автообзвону и рекомендациям</div></section>`;
   const total=channels.every(c=>c.leads!=null)?channels[0].leads+channels[1].leads:null;
@@ -113,3 +111,100 @@ document.addEventListener('input',e=>{
  });
  document.querySelector('[data-no-match]').hidden=!!hits;
 });
+
+(()=>{
+ const sources=[['auto','Автообзвон'],['ref','Рекомендации']];
+ const fields=[['budget','Бюджет, ₽','budgetFunnel'],['leads','Лиды','leads'],['td','Тест-драйвы','trials'],['sales','Сделки','deals'],['cycleDays','Средний цикл сделки, дней','cycle'],['rev','Выручка, ₽']];
+ const root=document.getElementById('v-funnel');
+ let dirty=false,saving=false,period=-1;
+ const drafts=new Map();
+ function stash(){
+  if(!dirty)return;
+  drafts.set(period,[...root.querySelectorAll('input')].map(i=>[i.name,i.value,i.defaultValue]));
+ }
+ window.renderFunnel=function(force=false){
+  if(!db||!dashLoaded.fin){root.textContent='Загружаем воронку…';return}
+  if(!force&&(dirty||saving)&&period===financeMonth)return;
+  stash();
+  period=financeMonth;
+  const raw=months()[period]||{};
+  const prior=new Map((drafts.get(period)||[]).map(([name,value,original])=>[name,{value,original}]));
+  const params=new Map();
+  const panels=sources.map(([key,title])=>{
+   const channel=raw[key]||{};
+   const inputs=fields.map(([id,label,legacy])=>{
+    const field=key==='ref'&&id==='leads'&&!Object.hasOwn(channel,'leads')&&Object.hasOwn(channel,'in')?'in':id;
+    const name=key+'-'+id,before=channel[field]??null;
+    const stored=legacy?localStorage.getItem(previewKey(key,legacy,period)):null;
+    let local=null;
+    try{if(stored!=null)local=JSON.parse(stored)}catch{}
+    const pending=prior.get(name);
+    const value=pending&&pending.value!==pending.original?pending.value:before;
+    params.set(name,{key,field,before,local,legacy});
+    return `<label>${label}<input type="number" min="0" step="${['leads','td','sales'].includes(id)?1:0.01}" name="${name}" placeholder="—" value="${esc(String(value??''))}"></label>`;
+   }).join('');
+   return `<section class="pane"><h2>${title}</h2><div class="sf-inputs">${inputs}</div><div class="sf-rates" data-rates="${key}"></div></section>`;
+  }).join('');
+  const available=[...params.values()].some(p=>p.local!=null&&p.before==null);
+  root.innerHTML=`<form class="studio sf-form"><header><h1>Воронка продаж</h1><select aria-label="Месяц воронки">${MON_FULL.map((m,i)=>`<option value="${i}" ${period===i?'selected':''}>${esc(m)} ${YEAR}</option>`).join('')}</select></header>
+   <div class="sf-bar"><span>Введите итоги за месяц по каждому источнику</span>${available?'<button type="button" class="btn" data-import>Подставить местные данные в пустые поля</button>':''}</div>
+   <div class="sf-pair">${panels}</div>
+   <div class="sf-bar"><output aria-live="polite"></output><button type="button" class="btn" data-reset>Сбросить правки</button><button type="submit" class="btn primary">Сохранить</button></div></form>`;
+  const form=root.querySelector('form'),status=form.querySelector('output');
+  const inputs=[...form.querySelectorAll('input')];
+  for(const i of inputs){
+   const initial=i.value;
+   i.defaultValue=params.get(i.name).before??'';
+   i.value=initial;
+  }
+  function preview(){
+   dirty=inputs.some(i=>i.value!==i.defaultValue||i.validity.badInput);
+   if(!dirty)drafts.delete(period);
+   form.querySelector('[type=submit]').disabled=!dirty;
+   status.textContent=dirty?'Изменения не сохранены':'Сводка на обзоре показывает сохраненные данные';
+   for(const [key] of sources){
+    const auto=Object.fromEntries(fields.map(([id])=>{const input=form.elements.namedItem(key+'-'+id);return [id,input.value===''?null:input.valueAsNumber]}));
+    const metrics=financeCalculated({auto});
+    form.querySelector('[data-rates="'+key+'"]').innerHTML=['leadCost','trialCost','cac','leadTrialRate','trialDealRate','leadDealRate'].map(id=>{
+     const row=financeRows.find(r=>r.id===id);
+     return `<div class="st-row"><span>${esc(row.label)}</span><b>${financeDisplay(row,metrics[id])||'—'}</b></div>`;
+    }).join('');
+   }
+  }
+  preview();
+  form.oninput=preview;
+  form.querySelector('select').onchange=e=>{financeMonth=Number(e.target.value);renderFunnel(true)};
+  form.querySelector('[data-reset]').onclick=()=>{drafts.delete(period);dirty=false;renderFunnel(true)};
+  const importer=form.querySelector('[data-import]');
+  if(importer)importer.onclick=()=>{
+   for(const input of inputs){
+    const p=params.get(input.name);
+    if(p.before==null&&input.value===''&&p.local!=null)input.value=p.local;
+   }
+   preview();
+  };
+  form.onsubmit=async e=>{
+   e.preventDefault();
+   if(saving||!dirty)return;
+   const changes=inputs.filter(i=>i.value!==i.defaultValue).map(i=>({...params.get(i.name),value:i.value===''?null:i.valueAsNumber}));
+   const current=period;
+   saving=true;
+   form.querySelectorAll('button,select,input').forEach(i=>i.disabled=true);
+   status.textContent='Сохраняем…';
+   try{
+    await db.doc('dash/y'+YEAR).saveSources(current,changes);
+    drafts.delete(current);
+    if(period===current)dirty=false;
+    if(view==='dash')renderDash();
+    toast('Воронка сохранена');
+   }catch(error){
+    status.textContent=error.message==='conflict'?'Данные изменились в базе, сбросьте правки и проверьте значения':'Не удалось сохранить данные, попробуйте еще раз';
+   }finally{
+    saving=false;
+    form.querySelectorAll('button,select,input').forEach(i=>i.disabled=false);
+    if(!dirty&&view==='funnel')renderFunnel(true);
+   }
+  };
+ };
+ if(view==='funnel')renderFunnel();
+})();
