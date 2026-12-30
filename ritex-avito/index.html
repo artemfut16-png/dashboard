@@ -300,8 +300,8 @@ td:first-child .between{gap:5px}.price{display:inline-block;margin-bottom:2px}.m
 .pnav{background:var(--cb-well);border-radius:24px;padding:4px;gap:2px}
 .pnav button{padding:9px 16px;border-radius:22px;font-weight:600}
 .pnav [aria-pressed=true],.pblack{background:var(--cb-pill);color:var(--cb-on-pill)}
-#monthfacts{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center}
-#monthfacts span,.prow b,.pmetric strong{color:var(--accent,var(--cb-text))}
+
+.prow b,.pmetric strong{color:var(--accent,var(--cb-text))}
 #planner{padding:clamp(14px,2vw,32px);overflow:auto;min-height:0}
 #planner h2{margin:0 auto 0 0;font-size:23px}
 #planner :is(input,select,button){border:1px solid var(--cb-line,#aaa7);background:var(--cb-glass-3);color:inherit;border-radius:12px;padding:9px;font:inherit;width:auto}
@@ -318,9 +318,9 @@ td:first-child .between{gap:5px}.price{display:inline-block;margin-bottom:2px}.m
 .prow i{display:block;height:5px;background:var(--cb-well);border-radius:6px;margin-top:6px}
 .prow i:after{content:'';display:block;width:var(--progress);height:100%;border-radius:6px;background:var(--accent,var(--cb-text))}
 .pnote,.prow:first-child{color:var(--cb-muted);font-size:13px;line-height:1.5}
-@media(max-width:790px){.pmetric{grid-template-columns:1fr 1fr;gap:7px}.pmetric>div{padding:10px;font-size:12px}#planner{overflow:visible}.pnav{margin:auto}#monthfacts{font-size:12px;gap:5px 10px}}
+@media(max-width:790px){.pmetric{grid-template-columns:1fr 1fr;gap:7px}.pmetric>div{padding:10px;font-size:12px}#planner{overflow:visible}.pnav{margin:auto}}
 </style>
-<div id="monthbar"><nav class="pnav"><button id="overviewTab" aria-pressed="true">Обзор</button><button id="planTab" aria-pressed="false">Декомпозиция</button></nav><div id="monthfacts">Загружаю итоги месяца…</div></div>
+<div id="monthbar"><nav class="pnav"><button id="overviewTab" aria-pressed="true">Обзор</button><button id="planTab" aria-pressed="false">Декомпозиция</button></nav></div>
 <style>
 #planner .pcontrols{gap:16px;align-items:end}#planner label{display:grid;font-size:13px;gap:5px}#planner input{width:128px;font-size:16px;font-weight:600;background:var(--cb-well)}#planner input:focus{outline:2px solid var(--book)}
 #planner .calc{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);align-items:center;text-align:right;padding:9px 14px;gap:6px;border-bottom:1px solid var(--cb-line,#8882);font-size:14px;font-variant-numeric:tabular-nums}
@@ -633,9 +633,8 @@ function planSetup(){
 }
 function planInit(stale=false){
  if(cache.has('crm')){
- const [a,b]=rangeFor('month'),m=monthActual=planTotals(a,b);
- $('#monthfacts').innerHTML='<b>'+formatDate(a).slice(0,5)+' – '+formatDate(b).slice(0,5)+' · весь проект</b>'+(stale?'Офлайн · ':'')+(m[8]==null?'Расход —':money(m[8]))+[2,3,4,5,6,7].map(i=>'<span class="tone-'+pk[i]+'">'+pn[i]+' <b>'+(m[i]==null?'—':n(m[i]))+'</b></span>').join('');
- }else $('#monthfacts').textContent='Нет данных за месяц';
+ const [a,b]=rangeFor('month');monthActual=planTotals(a,b);
+ }else monthActual=null;
  $('#presetRates').disabled=!cache.has('crm');
  $('#pdates').textContent='Период для загрузки конверсий '+formatDate(from)+' — '+formatDate(to)+'. Начальные значения — пример. Изменения сохраняются в этом браузере.';
  planCompute()
