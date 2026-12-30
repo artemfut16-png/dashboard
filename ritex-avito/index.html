@@ -363,6 +363,14 @@ body:has(#planTab[aria-pressed=true]) #life,#life[hidden]{display:none}
 @media(min-width:791px){body:has(#life[open]):has(#overviewTab[aria-pressed=true]) #list{min-height:460px}}
 @media(max-width:1250px){#lifeFlow{grid-template-columns:repeat(9,minmax(127px,1fr));overflow:auto}}
 @media(max-width:790px){#life{padding:12px}#life summary span{display:block;margin:4px 0}#lifeFlow{grid-template-columns:repeat(3,1fr);gap:5px}#lifeFlow>div{padding:8px;font-size:11px}#lifeFlow b{font-size:16px}}
+</style><style>
+#summary{grid-template-columns:1.12fr repeat(8,1fr) 1.65fr;gap:6px}
+#summary button{padding:10px;gap:3px;white-space:normal}
+#summary button small{font-size:12px;font-weight:600}
+#summary button b{font-size:clamp(17px,1.3vw,26px)}
+#summary .ratio{grid-column:auto}
+@media(max-width:1450px){#summary{grid-template-columns:repeat(10,minmax(122px,1fr));overflow-x:auto;grid-template-columns:repeat(9,minmax(126px,1fr)) minmax(210px,1.6fr)}}
+@media(max-width:790px){#summary{grid-template-columns:repeat(3,1fr)}#summary .ratio{grid-column:1/-1}#summary button{padding:8px;font-size:11px}}
 </style><details class="cb-pane" id="life" open hidden><summary>За весь период <span id="lifeDates"></span><span>↳ Конверсия с предыдущего этапа</span></summary><div id="lifeFlow"></div></details><section class="cb-pane" id="list">
 <div class="between tabletop"><div class="flex"><h1>Объявления</h1><span class="count" id="count" aria-live="polite"></span></div>
 <div class="tools flex">
@@ -568,10 +576,15 @@ async function loadPeriod(){
  pollTimer=setTimeout(poll,showRefresh()?30000:state.complete&&!failed?1800000:75000)
 }
 
-const nameMap={spend:'Расход',contacts:'Контакты',q:'Квал-лиды',meeting:'Назначено встреч',done:'Проведено встреч',deals:'Сделки'};
+const nameMap={spend:'Расход',impressions:'Показы',views:'Просмотры',contacts:'Контакты',leads:'Лиды',q:'Квал-лиды',meeting:'Назначено встреч',done:'Проведено встреч',deals:'Задатки'};
+function stepRate(k){
+ const i=pk.indexOf(k);if(i<1)return '';
+ const prev=pk[i-1],base=sum(shown,prev),v=base>0&&!(unavailable&&i<=3)&&shown.some(r=>r[k]!=null)?pct(100*sum(shown,k)/base):'—';
+ return '<small title="'+pn[i-1]+' → '+pn[i]+'">↳ '+v+'</small>'
+}
 function summary(){
  const count=shown.filter(d=>d.q>0).length,rate=shown.length?count*100/shown.length:0;
- $('#summary').innerHTML=Object.entries(nameMap).map(([k,l])=>`<button class="${tone(k)} ${k==='spend'?'budget':''}" data-col="${k}" title="${cols.includes(k)?'Перейти к столбцу':'Показать столбец'}"><span>${l}</span><b>${unavailable&&['contacts','spend'].includes(k)||!shown.length||shown.every(r=>r[k]==null)?'—':fmt({[k]:sum(shown,k)},k)}</b></button>`).join('')+`<div class="ratio"><svg class="dial" viewBox="0 0 42 42" aria-hidden="true"><g fill="none" stroke-width="5" transform="rotate(-90 21 21)"><circle cx="21" cy="21" r="17" stroke="var(--cb-line-2)"/><circle cx="21" cy="21" r="17" stroke="var(--cb-primary)" pathLength="100" stroke-linecap="round" stroke-dasharray="${rate} 100"/></g></svg><div><span>Объявления с квалами</span><b>${shown.length?pct(rate):'—'}</b><em>${count} из ${shown.length}</em></div></div>`
+ $('#summary').innerHTML=Object.entries(nameMap).map(([k,l])=>`<button class="${tone(k)} ${k==='spend'?'budget':''}" data-col="${k}" title="${cols.includes(k)?'Перейти к столбцу':'Показать столбец'}"><span>${l}</span><b>${unavailable&&['impressions','views','contacts','spend'].includes(k)||!shown.length||shown.every(r=>r[k]==null)?'—':fmt({[k]:sum(shown,k)},k)}</b>${stepRate(k)}</button>`).join('')+`<div class="ratio"><svg class="dial" viewBox="0 0 42 42" aria-hidden="true"><g fill="none" stroke-width="5" transform="rotate(-90 21 21)"><circle cx="21" cy="21" r="17" stroke="var(--cb-line-2)"/><circle cx="21" cy="21" r="17" stroke="var(--cb-primary)" pathLength="100" stroke-linecap="round" stroke-dasharray="${rate} 100"/></g></svg><div><span>Объявления с квалами</span><b>${shown.length?pct(rate):'—'}</b><em>${count} из ${shown.length}</em></div></div>`
 }
 function adLink(d){return d.url?`<a target="_blank" rel="noopener noreferrer" href="${esc(d.url)}">${d.id} ${icon('open',13)}</a>`:`<b>${d.id}</b>`}
 function table(){
