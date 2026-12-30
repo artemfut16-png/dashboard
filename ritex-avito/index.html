@@ -347,7 +347,7 @@ body:has(#planTab[aria-pressed=true]) #period,body:has(#planTab[aria-pressed=tru
 @media(max-width:650px){#planner .goals>*{padding:12px;font-size:12px}#planner .goals{gap:7px}#planner .prline>span:first-child{position:sticky;left:0;background:var(--wash,var(--cb-well));padding:6px;border-radius:8px}#planner .prline{padding:5px 0}}
 </style>
 <section class="cb-pane" id="planner" hidden>
-<h2>План на месяц</h2><div class="pnote" id="pdates"></div>
+<h2>План на месяц</h2><button type="button" class="cb-btn" id="planPeriod" data-act="period" aria-haspopup="dialog" style="margin-top:12px;border-radius:24px;display:inline-flex;align-items:center;gap:8px;max-width:100%;height:auto;white-space:normal"><span id="pdates">Выбрать период конверсий</span>⌄</button>
 <div class="goals"><label>Цель по задаткам<input id="pgoal" type="number" min="1" max="100000" required value="5"></label><label>Лимит за задаток, ₽<input id="pcap" type="number" step="0.01" min="0.01" max="1000000000" required value="25000"></label><div class="limit">Бюджет на месяц<b id="pmonth">—</b></div><div>Бюджет на неделю<b id="pweek">—</b></div></div>
 <div class="planbody"><div style="min-width:0"><h3>От показа до задатка</h3><div style="overflow:auto" id="pgrid"></div><div class="pnote" id="phelp"></div></div>
 <div class="pav"><h3>Воронка Авито</h3><div id="avlines"></div><div class="pnote" id="avnote"></div></div></div></section><div id="refreshStatus" role="status" hidden></div><style>
@@ -431,7 +431,7 @@ function refreshTitle(){
  $('#period').innerHTML=icon('meetings',17)+'<strong>'+formatDate(from)+(to===from?'':' — '+formatDate(to))+'</strong><span>⌄</span>';
 }
 function changeDates(){
- modal('Период отчёта',`<div class="presets dates">${Object.entries(quick).map(([v,l])=>`<button class="cb-btn ${preset===v?'cb-btn-ink':''}" data-quick="${v}">${l}</button>`).join('')}</div>
+ modal($('#planner').hidden?'Период отчёта':'Период для конверсий',`<div class="presets dates">${Object.entries(quick).map(([v,l])=>`<button class="cb-btn ${preset===v?'cb-btn-ink':''}" data-quick="${v}">${l}</button>`).join('')}</div>
  <form id="calendar"><div class="datefields"><label>С<input type="date" id="start" min="${first}" max="${today()}" value="${from}" required></label><label>По<input type="date" id="end" min="${first}" max="${today()}" value="${to}" required></label></div>
  <p id="dateError" role="alert"></p><small>Обе даты входят в отчёт. Время московское. Данные за сегодня могут измениться.</small>
  <div class="between"><button type="button" class="cb-btn" data-act="close">Отмена</button><button type="submit" class="cb-btn cb-btn-ink">Применить</button></div></form>`);
@@ -538,7 +538,7 @@ try{pendingRefresh=JSON.parse(localStorage.getItem('ritex.pending.v1'))}catch{}
 async function loadPeriod(){
  const ticket=++seq;clearTimeout(pollTimer);refreshTitle();
  const out=$('#sync'),panel=$('#list');
- $('#csv').disabled=true;panel.setAttribute('aria-busy','true');out.textContent='Обновляю данные…';out.classList.remove('pending');
+ $('#pdates').textContent='Загрузка · '+formatDate(from)+' — '+formatDate(to);$('#csv').disabled=true;panel.setAttribute('aria-busy','true');out.textContent='Обновляю данные…';out.classList.remove('pending');
  let failed=false;
  try{const reports=await getReports();if(ticket!==seq)return;cache=reports}catch{failed=true}
  if(ticket!==seq)return;
@@ -657,15 +657,14 @@ function avitoBasis(){
 
 try{const old=JSON.parse(localStorage.getItem('ritex.model.v2')),last=JSON.parse(localStorage.getItem('ritex.twoInputs'))||old;if(last?.[0]>0&&last?.[1]>0){$('#pgoal').value=last[0];$('#pcap').value=last[1]}}catch{}
 function planInit(stale=false){
- const end=today(),begin=shift(end,-29);
- $('#pdates').textContent='Конверсии за 30 дней · '+formatDate(begin)+' — '+formatDate(end)+(stale?' · сохранённые данные':'');
+ $('#pdates').textContent='Конверсии · '+formatDate(from)+(from===to?'':' — '+formatDate(to))+(stale?' · сохранённые данные':'');
  planCompute()
 }
 function planCompute(){
  const goal=$('#pgoal'),cap=$('#pcap'),valid=goal.validity.valid&&cap.validity.valid,g=+goal.value,b=g*+cap.value;
  $('#pmonth').textContent=valid?money(b):'—';$('#pweek').textContent=valid?money(b/4):'—';
  if(!valid||!cache.has('crm')){$('#phelp').textContent=valid?'Нет данных CRM':'Укажите целое число задатков и положительную стоимость.';for(const k of ['pgrid','avlines','avnote'])$('#'+k).textContent='';return}
- const end=today(),a=planTotals(shift(end,-29),end),year=planTotals(first,archiveEnd),used=[],rates=[null],plan=Array(8).fill(null);
+ const end=today(),a=planTotals(from,to),year=planTotals(first,archiveEnd),used=[],rates=[null],plan=Array(8).fill(null);
  for(let i=1;i<8;i++){
  let src=a;
  if(!(a[i]>0&&a[i-1]>=a[i])){src=year;used.push(pn[i-1]+' → '+pn[i]+' ('+src[i]+' из '+src[i-1]+')')}
@@ -683,8 +682,8 @@ function planCompute(){
  $('#phelp').textContent=(used.length?'По годовым данным · '+used.join(', ')+'. ':'')+'Проценты рассчитаны от предыдущего этапа. План распределён на четыре недели.';
  const av=avitoBasis(),avg=av.ads&&av.views!=null?av.views/av.ads:null,need=avg>0&&plan[1]!=null?ceil(plan[1]/avg):null;
  const fmtAv=v=>v==null?'—':v.toLocaleString('ru-RU',{maximumFractionDigits:2});
- $('#avlines').innerHTML=[['Всего просмотров за 30 дней',a[1]],['Новых объявлений за 30 дней',av.ads],['Просмотров на объявление за 30 дней',avg],['Просмотров на объявление за неделю',avg==null?null:avg/4],['Опубликовать за 30 дней',need],['Опубликовать за неделю',need==null?null:ceil(need/4)]].map(([t,v])=>'<div class="avline"><span>'+t+'</span><b>'+fmtAv(v)+'</b></div>').join('');
- $('#avnote').textContent=(av.views==null?'Нет полной статистики за 30 дней. ':'Среднее по новым размещениям · '+n(av.views)+' просмотров с даты публикации. ' )+'Один номер учитывается один раз.'+(av.unknown?' Без даты исключено '+av.unknown+'.':'')
+ $('#avlines').innerHTML=[['Всего просмотров за 30 дней',planTotals(shift(end,-29),end)[1]],['Новых объявлений за 30 дней',av.ads],['Просмотров на объявление за 30 дней',avg],['Просмотров на объявление за неделю',avg==null?null:avg/4],['Опубликовать за 30 дней',need],['Опубликовать за неделю',need==null?null:ceil(need/4)]].map(([t,v])=>'<div class="avline"><span>'+t+'</span><b>'+fmtAv(v)+'</b></div>').join('');
+ $('#avnote').textContent='База Авито · '+formatDate(shift(end,-29))+' — '+formatDate(end)+'. '+(av.views==null?'Нет полной статистики за 30 дней. ':'Среднее по новым размещениям · '+n(av.views)+' просмотров с даты публикации. ' )+'Один номер учитывается один раз.'+(av.unknown?' Без даты исключено '+av.unknown+'.':'')
 }
 $('#planner').oninput=()=>{planCompute();if($('#pgoal').validity.valid&&$('#pcap').validity.valid)try{localStorage.setItem('ritex.twoInputs',JSON.stringify([$('#pgoal').value,$('#pcap').value]))}catch{}};
 for(let id of ['overviewTab','planTab'])$('#'+id).onclick=()=>{let on=id==='planTab';$('#list').hidden=on;$('#planner').hidden=!on;$('#csv').hidden=on;$('#overviewTab').setAttribute('aria-pressed',String(!on));$('#planTab').setAttribute('aria-pressed',String(on))};
