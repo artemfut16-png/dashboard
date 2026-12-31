@@ -203,3 +203,11 @@ body{background:radial-gradient(ellipse at 9% 0%,white,transparent 58%),#efefed!
 #app #v-list .lcard:hover{border-color:#777!important}
 #app #crmCount{color:#444!important}
 @media(max-width:850px){.fx-cards,#app .sales-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.fx-plan{grid-template-columns:1fr}.fx-stage{font-size:12px}.fx-stage b{font-size:18px}.fx-top .cb-tabs button{font-size:12px;padding:8px}.fx-cards strong{font-size:18px}.fx-cards{gap:8px}.fx-stage span{overflow-wrap:anywhere}.sf-form{grid-template-columns:minmax(0,1fr)}}
+#app #v-salesplan :is(.combined-payments,.payplan,.payment-gantt-slot){filter:none}
+#app #v-salesplan .payment-gantt-slot[data-state]{background:#202020!important;color:white!important;border:1px solid #202020!important;box-shadow:0 3px 8px #0001}
+#app #v-salesplan .payment-gantt-slot[data-state]>*{color:inherit!important}
+#app #v-salesplan .payment-gantt-slot[data-state=paid]{background:#f6f6f4!important;color:#666!important;border-color:#dededb!important;box-shadow:none;cursor:default}
+#app #v-salesplan .payment-gantt-slot[data-state=late]{background:#fff0eb!important;color:#9e331a!important;border-color:#e4b7a9!important;border-left:4px solid #c54022!important}
+#app #v-salesplan .payment-gantt-slot[data-state=today]{background:#ffedbb!important;color:#623f00!important;border-color:#daae42!important}
+#app #v-salesplan button.payment-gantt-slot:hover{outline:2px solid #888;outline-offset:2px}
+#app #v-salesplan .payment-view-head{margin-bottom:18px}
