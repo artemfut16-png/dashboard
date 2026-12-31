@@ -1196,7 +1196,7 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
 .tv-unassigned{max-height:280px;overflow-y:auto;scrollbar-width:thin}.tv-card{background:#fff;border:1px solid #d8e3d6;border-radius:15px;padding:11px 12px;margin-top:8px}.tv-meta{font-size:12px;color:#728477;padding:5px 0}.tv-square-label{display:flex;align-items:center;gap:7px;color:#728477;font-size:12px}.tv-square-label select{min-width:0;max-width:100%;border:1px solid #d5e2d3;border-radius:10px;padding:4px;background:#fff;color:#40574a;font:12px Onest,Arial,sans-serif}
 .tv-cal-toolbar{justify-content:space-between;background:transparent;padding:12px 0;border:0}.tv-cal-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tv-cal-nav button{border:1px solid #d2dfd0;background:#fff;padding:6px 10px}.tv-calendar{display:grid;grid-template-columns:repeat(var(--tv-cols),minmax(130px,1fr));overflow:auto;border-top:1px solid #dce5d9;border-left:1px solid #dce5d9}.tv-calendar.month{grid-template-columns:repeat(7,minmax(130px,1fr))}.tv-day{min-height:120px;max-height:360px;overflow-y:auto;scrollbar-width:thin;padding:8px;border-right:1px solid #dce5d9;border-bottom:1px solid #dce5d9;min-width:0;background:#f9fbf7}.tv-day.today{background:#eaf4e5}.tv-day-head{font-size:13px;color:#536b5a}.tv-day .tv-card{padding:8px}.tv-day .tv-square-label{display:none}.tv-day .tv-title{font-size:12px;line-height:1.35}.tv-cal-note{font-size:12px;color:#75877a;margin:12px 0 0}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:640px){.tv-panel{padding:14px}.tv-toolbar{align-items:stretch}.tv-search{order:3;flex:1 1 100%}.tv-search input{width:100%}.tv-filter{margin-left:auto}.tv-matrix-grid{grid-template-columns:1fr}.tv-calendar,.tv-calendar.month{overflow-x:auto;grid-template-columns:repeat(var(--tv-cols),minmax(155px,1fr))}.tv-title{font-size:14px}}
-</style><link rel="stylesheet" href="studio.css?v=5"></head>
+</style><link rel="stylesheet" href="studio.css?v=6"></head>
 <body>
 <div id="login" hidden>
   <form id="loginForm">
@@ -2997,6 +2997,30 @@ function paymentGanttHTML(items){
  requestAnimationFrame(preparePaymentTimelines);
  return `<div class="payment-timeline"><div class="payment-timeline-inner"><div class="payment-timeline-head"><div class="payment-project">Проекты</div><div class="payment-axis">${axis}</div></div>${rows}${marker}</div></div>`;
 }
+function paymentTableHTML(items){
+ const today=todayISO();
+ const rows=[...items].sort((a,b)=>Number(a.paid===true)-Number(b.paid===true)||a.date.localeCompare(b.date));
+ const body=rows.map(x=>{
+  const state=x.paid?'paid':x.date<today?'late':x.date===today?'today':'future';
+  const date=isoDate(x.date);
+  const label=x.undated?MON_FULL[date.getMonth()]+' '+date.getFullYear()+' · без даты':date.toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'});
+  const attr=x.legacy?`data-open-payment="${esc(x.project.id)}"`:`data-edit-plan="${esc(x.project.id)}" data-plan-id="${esc(x.id)}"`;
+  const status={late:'Просрочено',today:'Оплата сегодня',future:'К оплате',paid:'✓ Оплачено'}[state];
+  return `<tr><td>${esc(label)}</td><td>${esc(x.project.name||'Без названия')}</td><td><span class="pt-status ${state}">${status}</span></td><td>${x.paid?rub(x.amount):'—'}</td><td>${x.paid?'—':x.amount?rub(Number(x.amount)-x.received):'Не указано'}</td><td>${x.paid?'':`<button type="button" class="btn" ${attr}>Открыть</button>`}</td></tr>`;
+ }).join('');
+ const total=rows.reduce((s,x)=>{if(x.paid)s.paid+=Number(x.amount);else if(x.amount)s.due+=Number(x.amount)-x.received;return s},{paid:0,due:0});
+ return `<div class="pt-scroll"><table><thead><tr><th>Дата</th><th>Проект</th><th>Статус</th><th>Получено</th><th>К оплате</th><th></th></tr></thead><tbody>${body||'<tr><td colspan="6">Нет платежей за период</td></tr>'}</tbody><tfoot><tr><th colspan="3">Итого за 3 месяца</th><th>${rub(total.paid)}</th><th>${rub(total.due)}</th><th></th></tr></tfoot></table></div>`;
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-pt-mode]');
+ if(!button)return;
+ const root=button.closest('.payplan'),mode=button.dataset.ptMode;
+ localStorage.setItem('studio.paymentView',mode);
+ root.querySelectorAll('[data-pt-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ptMode===mode)));
+ root.querySelectorAll('[data-pt-panel]').forEach(p=>p.hidden=p.dataset.ptPanel!==mode);
+ if(mode==='gantt')requestAnimationFrame(preparePaymentTimelines);
+});
+
 function payPlanHTML(srcs){
  const outstanding=openPaymentItems().filter(x=>!x.amount || Number(x.amount)>x.received);
  const paid=[];
@@ -3009,7 +3033,9 @@ function payPlanHTML(srcs){
    if(balance>0.009)paid.push({project,date:key+'-01',amount:balance,paid:true,undated:true});
   }
  }
- return `<section class="payplan"><div class="rb-h payment-view-head"><h2>График оплат</h2></div>${paymentGanttHTML([...outstanding,...paid])}</section>`;
+ const table=localStorage.getItem('studio.paymentView')==='table';
+ const items=[...outstanding,...paid].filter(x=>{const d=isoDate(x.date);return d>=new Date(YEAR,salesMonth,1)&&d<new Date(YEAR,salesMonth+3,1)});
+ return `<section class="payplan"><div class="rb-h payment-view-head"><h2>График оплат</h2><div class="cb-tabs" role="group" aria-label="Вид графика оплат"><button type="button" data-pt-mode="gantt" aria-pressed="${!table}">Гант</button><button type="button" data-pt-mode="table" aria-pressed="${table}">Таблица</button></div></div><div data-pt-panel="gantt" ${table?'hidden':''}>${paymentGanttHTML(items)}</div><div data-pt-panel="table" ${table?'':'hidden'}>${paymentTableHTML(items)}</div></section>`;
 }
 function paymentActualHTML(month){
  const key=YEAR+'-'+pad(month+1), lines=[];

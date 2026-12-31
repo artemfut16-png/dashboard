@@ -211,3 +211,14 @@ body{background:radial-gradient(ellipse at 9% 0%,white,transparent 58%),#efefed!
 #app #v-salesplan .payment-gantt-slot[data-state=today]{background:#ffedbb!important;color:#623f00!important;border-color:#daae42!important}
 #app #v-salesplan button.payment-gantt-slot:hover{outline:2px solid #888;outline-offset:2px}
 #app #v-salesplan .payment-view-head{margin-bottom:18px}
+#app .payment-view-head{flex-wrap:wrap;gap:12px}
+#app .payment-view-head button{cursor:pointer;border:none;font:inherit;padding:8px 18px}
+#app [data-pt-panel]{min-width:0;max-width:100%}
+.pt-scroll{overflow:auto}
+.pt-scroll table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+#app #v-salesplan .pt-scroll table{filter:none}
+#app .pt-scroll :is(td,th){padding:12px;text-align:left;border-bottom:1px solid #eee}
+#app .pt-scroll :is(td,th):nth-last-child(-n+3){text-align:right}
+#app .pt-scroll th{background:#f4f4f2;color:#333}
+.pt-status{display:inline-block;border-radius:20px;padding:5px 11px;font-size:13px;background:#eee;color:#555}
+.pt-status.late{background:#fff0eb;color:#9e331a}.pt-status.today{background:#ffedbb;color:#623f00}.pt-status.future{background:#202020;color:#fff}
