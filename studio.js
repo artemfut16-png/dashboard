@@ -122,6 +122,46 @@ document.addEventListener('input',e=>{
   if(!dirty)return;
   drafts.set(period,[...root.querySelectorAll('input')].map(i=>[i.name,i.value,i.defaultValue]));
  }
+ let scope='both';
+ function analytics(){
+  const columns=sources.filter(([k])=>scope==='both'||scope===k);
+  function aggregate(rows,keys){
+   const data=rows.flatMap(m=>keys.map(([k])=>{
+    const d=m?.[k]||{};
+    return {...d,leads:k==='ref'&&!Object.hasOwn(d,'leads')?d.in:d.leads};
+   }));
+   const totals={};
+   for(const k of ['leads','td','sales','budget','rev']){
+    const nums=data.map(d=>d[k]).filter(n=>n!=null&&n!==''&&Number.isFinite(+n));
+    totals[k]=nums.length?nums.reduce((s,n)=>s+Number(n),0):null;
+   }
+   return {...totals,...financeCalculated({auto:totals})};
+  }
+  const all=months(),one=[all[period]],year=aggregate(all,columns),current=aggregate(one,columns);
+  const number=v=>v==null?'—':nf.format(v),rate=v=>v==null?'—':financePercent.format(v*100)+'%';
+  const label=MON_FULL[period];
+  const cards=[['Бюджет','budget',rub],['Выручка','rev',rub],['Стоимость сделки','cac',rub],['Лид → сделка','leadDealRate',rate]];
+  const diagram=(title,d)=>`<section class="pane fx-diagram"><header><h2>${title}</h2><small>Цена за этап</small></header>
+   ${[['Лиды','leads','leadCost'],['Тест-драйвы','td','trialCost','leadTrialRate'],['Сделки','sales','cac','trialDealRate']].map(([name,key,cost,conv],i)=>`
+   ${i?`<div class="fx-conv">↓ ${rate(d[conv])}</div>`:''}
+   <div class="fx-stage"><span>${name}</span><b>${number(d[key])}</b><span>${rub(d[cost])}</span></div>`).join('')}
+   <footer>Сквозная конверсия <b>${rate(d.leadDealRate)}</b></footer></section>`;
+  return `<div class="fx-top"><div class="cb-tabs">${[['both','Все источники'],...sources].map(([k,n])=>`<button type="button" data-source="${k}" aria-pressed="${scope===k}">${n}</button>`).join('')}</div><small>По сохраненным данным · прочерк означает отсутствие данных</small></div>
+  <div class="fx-cards">${cards.map(([n,k,fmt])=>`<div class="pane"><span>${n} · ${label}</span><strong>${fmt(current[k])}</strong><small>За ${YEAR} год · ${fmt(year[k])}</small></div>`).join('')}</div>
+  <div class="sf-pair">${diagram(label+' '+YEAR,current)}${diagram('Всего за '+YEAR+' год',year)}</div>
+  <section class="pane"><h2>Сравнение источников</h2><div class="fx-scroll"><table><thead><tr>${['Источник','Период','Бюджет','Лиды','Цена лида','Тест-драйвы','Сделки','CAC','Конверсия','Выручка'].map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody>${sources.map(src=>[[label,one],['Весь год',all]].map(([p,rows])=>{
+    const d=aggregate(rows,[src]);
+    return '<tr>'+[src[1],p,rub(d.budget),number(d.leads),rub(d.leadCost),number(d.td),number(d.sales),rub(d.cac),rate(d.leadDealRate),rub(d.rev)].map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+   }).join('')).join('')}</tbody></table></div></section>`;
+ }
+ root.addEventListener('click',e=>{
+  const button=e.target.closest('[data-source]');
+  if(button){scope=button.dataset.source;root.querySelector('.fx-report').innerHTML=analytics()}
+  if(e.target.closest('[data-enter]')){
+   const editor=root.querySelector('details');editor.open=true;editor.scrollIntoView({behavior:'smooth'});
+  }
+ });
+
  window.renderFunnel=function(force=false){
   if(!db||!dashLoaded.fin){root.textContent='Загружаем воронку…';return}
   if(!force&&(dirty||saving)&&period===financeMonth)return;
@@ -146,10 +186,10 @@ document.addEventListener('input',e=>{
    return `<section class="pane"><h2>${title}</h2><div class="sf-inputs">${inputs}</div><div class="sf-rates" data-rates="${key}"></div></section>`;
   }).join('');
   const available=[...params.values()].some(p=>p.local!=null&&p.before==null);
-  root.innerHTML=`<form class="studio sf-form"><header><h1>Воронка продаж</h1><select aria-label="Месяц воронки">${MON_FULL.map((m,i)=>`<option value="${i}" ${period===i?'selected':''}>${esc(m)} ${YEAR}</option>`).join('')}</select></header>
-   <div class="sf-bar"><span>Введите итоги за месяц по каждому источнику</span>${available?'<button type="button" class="btn" data-import>Подставить местные данные в пустые поля</button>':''}</div>
+  root.innerHTML=`<form class="studio sf-form"><header><h1>Воронка продаж</h1><div class="fx-top"><button type="button" class="btn primary" data-enter>Внести данные</button><select aria-label="Месяц воронки">${MON_FULL.map((m,i)=>`<option value="${i}" ${period===i?'selected':''}>${esc(m)} ${YEAR}</option>`).join('')}</select></div></header>
+<div class="fx-report">${analytics()}</div><details class="pane fx-editor" ${prior.size?"open":""}><summary>Данные за ${MON_FULL[period]} · ${YEAR}</summary><div class="sf-bar"><span>Введите итоги за месяц по каждому источнику</span>${available?'<button type="button" class="btn" data-import>Подставить местные данные в пустые поля</button>':''}</div>
    <div class="sf-pair">${panels}</div>
-   <div class="sf-bar"><output aria-live="polite"></output><button type="button" class="btn" data-reset>Сбросить правки</button><button type="submit" class="btn primary">Сохранить</button></div></form>`;
+   <div class="sf-bar"><output aria-live="polite"></output><button type="button" class="btn" data-reset>Сбросить правки</button><button type="submit" class="btn primary">Сохранить</button></div></details></form>`;
   const form=root.querySelector('form'),status=form.querySelector('output');
   const inputs=[...form.querySelectorAll('input')];
   for(const i of inputs){

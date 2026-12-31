@@ -1196,7 +1196,7 @@ input::placeholder,textarea::placeholder{color:#839389;opacity:1}
 .tv-unassigned{max-height:280px;overflow-y:auto;scrollbar-width:thin}.tv-card{background:#fff;border:1px solid #d8e3d6;border-radius:15px;padding:11px 12px;margin-top:8px}.tv-meta{font-size:12px;color:#728477;padding:5px 0}.tv-square-label{display:flex;align-items:center;gap:7px;color:#728477;font-size:12px}.tv-square-label select{min-width:0;max-width:100%;border:1px solid #d5e2d3;border-radius:10px;padding:4px;background:#fff;color:#40574a;font:12px Onest,Arial,sans-serif}
 .tv-cal-toolbar{justify-content:space-between;background:transparent;padding:12px 0;border:0}.tv-cal-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tv-cal-nav button{border:1px solid #d2dfd0;background:#fff;padding:6px 10px}.tv-calendar{display:grid;grid-template-columns:repeat(var(--tv-cols),minmax(130px,1fr));overflow:auto;border-top:1px solid #dce5d9;border-left:1px solid #dce5d9}.tv-calendar.month{grid-template-columns:repeat(7,minmax(130px,1fr))}.tv-day{min-height:120px;max-height:360px;overflow-y:auto;scrollbar-width:thin;padding:8px;border-right:1px solid #dce5d9;border-bottom:1px solid #dce5d9;min-width:0;background:#f9fbf7}.tv-day.today{background:#eaf4e5}.tv-day-head{font-size:13px;color:#536b5a}.tv-day .tv-card{padding:8px}.tv-day .tv-square-label{display:none}.tv-day .tv-title{font-size:12px;line-height:1.35}.tv-cal-note{font-size:12px;color:#75877a;margin:12px 0 0}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:640px){.tv-panel{padding:14px}.tv-toolbar{align-items:stretch}.tv-search{order:3;flex:1 1 100%}.tv-search input{width:100%}.tv-filter{margin-left:auto}.tv-matrix-grid{grid-template-columns:1fr}.tv-calendar,.tv-calendar.month{overflow-x:auto;grid-template-columns:repeat(var(--tv-cols),minmax(155px,1fr))}.tv-title{font-size:14px}}
-</style><link rel="stylesheet" href="studio.css?v=3"></head>
+</style><link rel="stylesheet" href="studio.css?v=4"></head>
 <body>
 <div id="login" hidden>
   <form id="loginForm">
@@ -3971,7 +3971,7 @@ function renderSalesPlan(){
  el.innerHTML=`<div class="sales-plan"><header class="sales-heading"><div><h1>План продаж</h1><p>${MON_FULL[salesMonth]} ${YEAR} · Оплаты по проектам</p></div><div class="sales-actions"><button class="btn primary" data-schedule-payment>＋ Запланировать оплату</button><select aria-label="Месяц плана" data-sales-month>${options}</select><button class="btn" data-sales-goal>Изменить цель</button></div></header>
  <div class="sales-metrics"><div><strong>${goal==null?'—':rub(goal)}</strong><span>Цель</span></div><div><strong>${rub(fact)}</strong><span>Факт</span></div><div><strong>${ratio==null?'—':Math.round(ratio*100)+'%'}</strong><span>Выполнение</span></div><div><strong>${goal==null?'—':rub(Math.max(0,goal-fact))}</strong><span>Осталось</span></div><div class="sales-progress"><span style="width:${ratio==null?0:Math.min(100,ratio*100)}%"></span></div></div>
 
- <section class="receipts-cards" aria-label="Поступления за месяц"><div class="receipts-received"><span>Получено</span><strong>${rub(fact)}</strong><small>По месяцу поступления</small></div><div><span>Ожидаем</span><strong>${rub(expected)}</strong><small>Неоплаченные платежи за ${MON_GEN[salesMonth]} ${YEAR}</small></div></section>
+ <section class="pane fx-plan"><div><span>Ожидаемые оплаты</span><strong>${rub(expected)}</strong></div><div><span>Прогноз с учетом оплат</span><strong>${rub(fact+expected)}</strong></div><div><span>${goal==null?"План":fact+expected>=goal?"Сверх плана по прогнозу":"До плана по прогнозу"}</span><strong>${goal==null?"Не задан":rub(Math.abs(goal-fact-expected))}</strong></div></section>
  ${graph}${paymentActualHTML(salesMonth)}<section class="card combined-payments" id="sales-payment-plan">${payPlanHTML(sources())}</section><section class="sales-box" id="sales-project-register"><h2>Оплаты по проектам и LTV</h2><div class="scroll">${projTable(projList(),projList().map(projStats),salesMonth)}</div></section></div>`;
 }
 document.addEventListener('change',e=>{if(e.target.matches('[data-sales-month]')){salesMonth=Number(e.target.value);renderSalesPlan();}});
@@ -4033,5 +4033,5 @@ $('#logoutBtn').addEventListener('click', async () => { await sb.auth.signOut();
 
 <script src="dashboard-crm.js?v=3" defer></script>
 <script src="dashboard-overview.js?v=46" defer></script>
-<script defer src="studio.js?v=3"></script>
+<script defer src="studio.js?v=4"></script>
 <script src="dashboard-dropdowns.js?v=2" defer></script>

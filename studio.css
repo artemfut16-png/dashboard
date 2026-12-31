@@ -162,3 +162,44 @@ body{background:radial-gradient(ellipse at 9% 0%,white,transparent 58%),#efefed!
 .sf-bar>:first-child{margin-right:auto}.sf-form button:disabled{opacity:.5;cursor:default}
 @media(max-width:1220px){#app .side{flex-wrap:wrap;gap:12px}.st-nav{order:3;flex-basis:100%;overflow:auto}.st-nav .sbtn{flex:none}}
 @media(max-width:800px){.sf-pair{grid-template-columns:100%}.sf-inputs{gap:12px}.sf-bar output{width:100%}}
+#app .mainw,#app .content,#app .sf-form,#app .sales-plan,#app .sales-metrics{max-width:none!important;width:100%!important}
+.fx-report{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.fx-top,.fx-diagram footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fx-top .cb-tabs{background:#e3e3df;flex-wrap:wrap}
+.fx-top .cb-tabs button{font-size:14px;padding:10px 16px;background:transparent}
+.fx-cards,#app .sales-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.fx-cards strong,.fx-plan strong{display:block;font-size:clamp(23px,2vw,38px);letter-spacing:-.05em;margin:10px 0}
+#app .fx-cards .pane:first-child{background:#191919!important;color:white!important}
+.fx-cards .pane:first-child small{color:#ccc}
+.fx-diagram{display:grid;gap:4px}
+.fx-diagram header{margin-bottom:18px}
+.fx-stage{display:grid;align-items:center;grid-template-columns:26% 48% 26%;font-size:15px}
+.fx-stage span:last-child{text-align:right;font-weight:650}
+.fx-stage b{text-align:center;background:#171717;color:white;padding:13px 0;font-size:24px;clip-path:polygon(0 0,100% 0,90% 100%,10% 100%)}
+.fx-stage:nth-of-type(3) b{background:#555;margin:0 10%;clip-path:polygon(0 0,100% 0,87.5% 100%,12.5% 100%)}
+.fx-stage:nth-of-type(5) b{background:repeating-linear-gradient(130deg,#d9d9d6 0 3px,#e6e6e4 3px 6px);color:#171717;margin:0 20%}
+.fx-conv{text-align:center;font-size:13px;color:#565656}
+.fx-diagram footer{border-top:1px solid #ddd;margin-top:16px;padding-top:16px}
+.fx-diagram footer b{font-size:24px}
+.fx-scroll{overflow:auto;margin-top:14px}
+.fx-scroll table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.fx-scroll :is(td,th){white-space:nowrap;padding:13px;text-align:right;font-size:14px;color:#282828}
+.fx-scroll :is(td,th):nth-child(-n+2){text-align:left}
+.fx-scroll th,.fx-scroll tr:nth-child(even){background:#f4f4f2;color:#666}
+.fx-editor summary{cursor:pointer;font-size:18px;font-weight:650}
+.fx-editor .sf-bar{margin:18px 0}
+#app .sales-metrics>div.sales-progress{grid-column:1/-1;display:block;padding:0!important;height:10px!important;background:#dddeda!important;overflow:hidden;border:0!important}
+#app .sales-progress span{display:block;background:#191919!important;height:100%}
+.fx-plan{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.fx-plan>div{padding-inline:15px;border-left:2px solid #dededb}
+.fx-plan strong{font-size:24px;margin-bottom:0}
+#app #v-salesplan :is(.sales-box,.combined-payments,.payplan,.payment-gantt-slot,.tl,.tl-row,.tl-head,.sales-bars,table){filter:grayscale(1)}
+#app #v-list,#app .crm-dialog,#app .lead-panel,#app .lead-modal-bar,#app .lead-scroll{filter:grayscale(1)}
+#app #v-list :is(.board,.col,.col header,.col header .pill,.cards,.crm-toolbar,.crm-summary,.num){background:transparent!important;border:none!important;box-shadow:none!important;color:#161616!important}
+#app #v-list .col{padding:0 6px}
+#app #v-list .col header{padding:14px 5px;border-bottom:1px solid #ccc!important;border-radius:0}
+#app #v-list .col header .num{background:#e3e3e1!important;padding:4px 10px;border-radius:22px}
+#app #v-list .lcard{box-shadow:0 2px 6px #00000005!important;border:1px solid #dededb!important;background:white!important}
+#app #v-list .lcard:hover{border-color:#777!important}
+#app #crmCount{color:#444!important}
+@media(max-width:850px){.fx-cards,#app .sales-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.fx-plan{grid-template-columns:1fr}.fx-stage{font-size:12px}.fx-stage b{font-size:18px}.fx-top .cb-tabs button{font-size:12px;padding:8px}.fx-cards strong{font-size:18px}.fx-cards{gap:8px}.fx-stage span{overflow-wrap:anywhere}.sf-form{grid-template-columns:minmax(0,1fr)}}
