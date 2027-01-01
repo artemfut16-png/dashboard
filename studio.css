@@ -124,7 +124,6 @@ body{background:radial-gradient(ellipse at 9% 0%,white,transparent 58%),#efefed!
 .studio .st-tiles small.urgent{color:#922f18}
 .st-quick,.st-project-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0}
 .st-project-head{justify-content:space-between}
-#app .st-project-head input{background:#fff;border-radius:26px;padding:12px 18px;max-width:100%}
 #app .pi[hidden]{display:none!important}
 .st-quick button{display:flex;align-items:center;gap:16px;border:0;border-radius:16px;background:white;padding:13px 18px;font:inherit;font-size:14px;color:#303030;cursor:pointer}
 .st-quick b{font-size:20px}
@@ -214,11 +213,7 @@ body{background:radial-gradient(ellipse at 9% 0%,white,transparent 58%),#efefed!
 #app .payment-view-head{flex-wrap:wrap;gap:12px}
 #app .payment-view-head button{cursor:pointer;border:none;font:inherit;padding:8px 18px}
 #app [data-pt-panel]{min-width:0;max-width:100%}
-.pt-scroll{overflow:auto}
-.pt-scroll table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
-#app #v-salesplan .pt-scroll table{filter:none}
-#app .pt-scroll :is(td,th){padding:12px;text-align:left;border-bottom:1px solid #eee}
-#app .pt-scroll :is(td,th):nth-last-child(-n+3){text-align:right}
-#app .pt-scroll th{background:#f4f4f2;color:#333}
-.pt-status{display:inline-block;border-radius:20px;padding:5px 11px;font-size:13px;background:#eee;color:#555}
-.pt-status.late{background:#fff0eb;color:#9e331a}.pt-status.today{background:#ffedbb;color:#623f00}.pt-status.future{background:#202020;color:#fff}
+
+#app .pt-register h2{margin-bottom:16px;font-size:17px}
+#app .pt-register .scroll{overflow-x:auto}
+#app [data-pt-panel][hidden]{display:none!important}

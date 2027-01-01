@@ -101,16 +101,7 @@ document.addEventListener('click',e=>{
  taskViewMode='list';
  renderProjectsView();
 });
-document.addEventListener('input',e=>{
- if(!e.target.matches('[data-project-search]'))return;
- const term=e.target.value.trim().toLowerCase();
- let hits=0;
- document.querySelectorAll('#v-projects .pi').forEach(card=>{
-  card.hidden=!card.querySelector('.pi-h').textContent.toLowerCase().includes(term);
-  if(!card.hidden)hits++;
- });
- document.querySelector('[data-no-match]').hidden=!!hits;
-});
+
 
 (()=>{
  const sources=[['auto','Автообзвон'],['ref','Рекомендации']];
