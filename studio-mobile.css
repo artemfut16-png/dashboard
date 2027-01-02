@@ -1,0 +1,116 @@
+@media(max-width:900px){
+ #app .content{padding:18px 14px calc(38px + env(safe-area-inset-bottom))}
+ #app .side{padding:calc(10px + env(safe-area-inset-top)) 12px 12px;gap:8px;position:relative}
+ #app .st-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;overflow:visible}
+ #app .st-nav .sbtn{flex-direction:column;justify-content:center;align-items:center;font-size:12px;line-height:1.15;padding:7px 1px;gap:4px;min-height:54px;border-radius:15px!important;white-space:normal;text-align:center}
+ #app .st-nav .sbtn .lbl{white-space:normal}
+ #app .st-menu-list{max-height:70dvh;overflow:auto}
+ #app .st-menu summary{min-height:42px}
+ #app :is(.content>section,.studio,.pane,.sf-pair,.sf-form,.fx-report,.sales-plan,.sales-heading,.sales-actions,.tv-panel,.pi,.project-group,.pinfo,.tboard,.lead-panel,.combined-payments,.payplan,.st-grid,.st-work,.st-fin,.crm-table-wrap,.sf-inputs label,.sf-pair section,.pt-register,.st-tiles button){min-width:0;max-width:100%;box-sizing:border-box}
+ #app .studio,#app .fx-report,#app .sales-plan{grid-template-columns:minmax(0,1fr);gap:12px}
+ #app .sales-heading,#app .sales-heading>div:first-child{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0}
+ #app .sales-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+ #app .sales-actions [data-schedule-payment]{grid-column:1/-1}
+ #app .sales-actions :is(.btn,select){min-width:0;width:100%;font-size:13px!important;padding:0 8px!important}
+ #app .sales-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #app .sales-metrics>div:not(.sales-progress),#app .sales-plan .pane,#app .combined-payments{padding:14px}
+ #app .sales-metrics strong{font-size:clamp(17px,4.8vw,25px);overflow-wrap:anywhere;white-space:normal}
+ #app .fx-plan{gap:12px}
+ #app .fx-plan>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;border:none;font-size:13px}
+ #app .fx-plan strong{font-size:17px;margin:0;text-align:right}
+ #app .payment-view-head{display:flex;flex-wrap:wrap;gap:10px}
+ #app .payment-timeline{--project-width:110px;overflow:auto;max-height:66dvh;overscroll-behavior-x:contain}
+ #app .payment-timeline-inner{--project-width:110px}
+ #app .payment-project{position:sticky;left:0;z-index:4;background:white;padding-inline:8px;font-size:12px}
+ #app .payment-project b{white-space:normal;overflow-wrap:anywhere}
+ #app .payment-timeline-head{position:sticky;top:0;z-index:6;background:#f6f6f5}
+ #app .pt-register .scroll,#app .payment-timeline,#app .fx-scroll{scrollbar-width:thin}
+ #app .st-quick,#app .pfilter,#app .tv-calendar,#app .board{overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+ #app .pfilter{flex-wrap:nowrap;overflow-x:auto;margin:10px 0;padding-bottom:5px}
+ #app .pfilter .fchip,#app .st-quick button{flex:none;scroll-snap-align:start}
+ #app .st-quick{gap:8px;margin:14px 0}
+ #app .st-quick button{gap:8px;padding:10px 14px;font-size:13px}
+ #app .tv-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;padding:0 0 12px}
+ #app .tv-toolbar :is(.tv-segment,.tv-search){grid-column:1/-1;order:0}
+ #app .tv-toolbar label,#app .tv-toolbar :is(select,input){width:100%;min-width:0;margin:0}
+ #app .tv-toolbar select{padding-inline:7px!important;font-size:13px!important}
+ #app .tv-segment{display:flex;width:100%}
+ #app .tv-segment button{flex:1;min-height:38px}
+ #app .tv-calendar{display:grid;grid-template-columns:repeat(var(--tv-cols),minmax(min(74vw,100%),1fr));overflow:auto;max-height:65dvh}
+ #app .tv-day{scroll-snap-align:start;min-width:0}
+ #app .tv-cal-nav{display:flex;flex-wrap:wrap;font-size:13px}
+ #app .pi-links,#app .pi-h,#app .crm-actions,#app .crm-toolbar,#app .crm-summary,#app .irow{flex-wrap:wrap;gap:8px}
+ #app .pi-h b,#app .pc-meta,#app .tv-title,#app .lc-name{overflow-wrap:anywhere;white-space:normal}
+ #app .pi-links .btn{flex:1 1 auto;padding:0 10px!important}
+ #app .board{display:flex;overflow:auto;margin:0;padding:0;gap:10px}
+ #app .board .col{flex:0 0 min(82vw,345px);scroll-snap-align:start;max-height:70dvh;overflow:auto}
+ #app .filters{display:flex;flex-wrap:wrap;gap:8px}
+ #app .filters .searchbox{flex:1 1 100%;min-width:0}
+ body :is(#drawer,#tdrawer,#pdrawer,#kdrawer) .sheet,body dialog:is(.payment-dialog,.crm-dialog){box-sizing:border-box;max-width:calc(100vw - 16px)!important;width:min(620px,calc(100vw - 16px))!important;max-height:calc(100dvh - 24px - env(safe-area-inset-bottom))!important;overflow-y:auto;overscroll-behavior:contain}
+ body :is(.sheet,dialog) :is(.sh-body,.sh-foot,.lead-scroll,.lead-panel,.sh-head,.fields,.tfields,.payment-dialog-body,.lead-columns,.lead-right,.esub-add,label){min-width:0;max-width:100%;box-sizing:border-box}
+ body :is(.sheet,dialog) :is(.lead-columns,.fields,.payment-dialog-grid,.tfields){grid-template-columns:minmax(0,1fr)!important}
+ body :is(.sheet,dialog) :is(.sh-foot,.lead-stages,.payment-dialog-foot,.lead-comment-actions,.crm-dialog-actions,.tsrc-row){flex-wrap:wrap;gap:8px}
+ body :is(.sheet,dialog) :is(.sh-foot,.payment-dialog-foot,.crm-dialog-actions) .btn{flex:1 1 auto;min-height:44px}
+ body :is(#app,#tdrawer,#drawer,#pdrawer,#kdrawer,#gcal,dialog,#staff-app) :is(input:not([type=checkbox],[type=radio]),textarea,select):not([hidden]):focus{font-size:16px!important}
+ body :is(.sheet,dialog) :is(input:not([type=checkbox],[type=radio]),textarea,select){min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+ body #gcal.gcal,body .dash-dropdown{box-sizing:border-box;max-width:calc(100vw - 16px);max-height:78dvh;overflow:auto}
+ body :is(button,a,select,input){touch-action:manipulation}
+}
+@media(max-width:700px){
+ #app .st-work,#app .sf-pair,#app .cf-pair,#app .pinfo{grid-template-columns:minmax(0,1fr)}
+ #app .st-tiles,#app .fx-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #app .st-tiles button{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;padding:12px;font-size:13px}
+ #app .st-tiles button:before{display:none}
+ #app .st-tiles b{width:100%}
+ #app .st-tiles small{font-size:12px}
+ #app .st-chart{min-height:144px}
+ #app .st-chart button{font-size:10px}
+ #app .st-chart b{font-size:11px}
+ #app .st-chart button:nth-child(-n+3) b{left:0;transform:none}
+ #app .st-chart button:nth-last-child(-n+3) b{left:auto;right:0;transform:none}
+ #app .sources-panel header{gap:6px}
+ #app .sources-panel header h2{flex-basis:100%}
+ #app .sources-panel table{font-variant-numeric:tabular-nums}
+ #app .sources-panel :is(th,td){white-space:normal;overflow-wrap:anywhere}
+ #app .sources-panel thead th{font-size:clamp(10px,2.85vw,13px)}
+ #app .fx-top .cb-tabs{display:flex;width:100%;flex-wrap:nowrap}
+ #app .fx-top .cb-tabs button{flex:1;padding:9px 3px;font-size:clamp(10px,2.95vw,13px);white-space:normal}
+ #app .fx-top{width:100%;gap:8px}
+ #app .fx-top :is(select,.btn){flex:1;min-width:0;padding:0 8px!important;font-size:13px!important;min-height:42px}
+ #app .fx-cards .pane{padding:12px;font-size:13px}
+ #app .fx-cards strong{font-size:clamp(16px,4.7vw,23px);overflow-wrap:anywhere}
+ #app .sf-bar{flex-wrap:wrap}
+ #app .sf-bar .btn{flex:1;white-space:normal!important;height:auto!important;min-height:44px}
+ #app .sf-inputs{gap:10px}
+ #app .sf-inputs input{width:100%}
+ #app .tv-table,#app .crm-table{display:block;width:100%;min-width:0!important;table-layout:auto}
+ #app :is(.tv-table,.crm-table) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #app :is(.tv-table,.crm-table) tbody{display:grid;gap:10px;padding:10px 0}
+ #app :is(.tv-table,.crm-table) tbody tr{display:flex;align-items:center;gap:9px 12px;flex-wrap:wrap;padding:14px;border:1px solid #e6e6e4;border-radius:16px;background:#fcfcfb;min-width:0}
+ #app :is(.tv-table,.crm-table) tbody tr td{display:block;min-width:0;width:auto;max-width:100%;border:0!important;padding:0!important;white-space:normal!important;overflow-wrap:anywhere;font-size:13px;background:transparent!important}
+ #app :is(.tv-table,.crm-table) tbody tr td:empty{display:none}
+ #app :is(.tv-table,.crm-table) tbody tr td:first-child{flex-basis:100%;font-weight:650;font-size:16px}
+ #app .tv-table tbody tr[data-urgency=over]{border-left:4px solid #c2482a}
+ #app .tv-table .tv-card-top{align-items:flex-start;gap:8px}
+ #app .tv-title{text-align:left;font-size:15px;line-height:1.4;min-width:0}
+ #app .tv-table input[type=checkbox]{width:21px;height:21px;flex:none;margin:0}
+ #app .tv-table td:nth-child(4):before{content:'Исполнитель · '}
+ #app .tv-table td:last-child{margin-left:auto;color:#72726e}
+ #app .crm-table td:nth-child(5){border-radius:16px;padding:5px 10px!important;background:#eee!important}
+ #app .crm-table td:nth-child(6){flex-basis:100%;color:#676765}
+ #app .crm-table-wrap{padding:6px!important}
+ #app .crm-actions .btn{flex:1 1 auto;padding-inline:12px!important}
+ #app .fx-scroll table,#app .fx-scroll tbody{display:block;min-width:0;width:100%}
+ #app .fx-scroll thead{display:none}
+ #app .fx-scroll tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px;border-radius:14px}
+ #app .fx-scroll tr td{padding:0;text-align:left;white-space:normal;overflow-wrap:anywhere;font-weight:600}
+ #app .fx-scroll tr td:nth-child(2){text-align:right}
+ #app .fx-scroll td[data-caption]:before{content:attr(data-caption);display:block;font-weight:400;font-size:12px;color:#666}
+}
+@media(max-width:370px){
+ #app .st-nav .sbtn{font-size:11px}
+ #app .sf-inputs{grid-template-columns:100%}
+ #app .st-chart button{font-size:9px}
+ #app .sources-panel thead th{font-size:10px}
+ #app .tv-cal-nav button{padding-inline:9px!important}
+}

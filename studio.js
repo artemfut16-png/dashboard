@@ -142,7 +142,7 @@ document.addEventListener('click',e=>{
   <div class="sf-pair">${diagram(label+' '+YEAR,current)}${diagram('Всего за '+YEAR+' год',year)}</div>
   <section class="pane"><h2>Сравнение источников</h2><div class="fx-scroll"><table><thead><tr>${['Источник','Период','Бюджет','Лиды','Цена лида','Тест-драйвы','Сделки','CAC','Конверсия','Выручка'].map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody>${sources.map(src=>[[label,one],['Весь год',all]].map(([p,rows])=>{
     const d=aggregate(rows,[src]);
-    return '<tr>'+[src[1],p,rub(d.budget),number(d.leads),rub(d.leadCost),number(d.td),number(d.sales),rub(d.cac),rate(d.leadDealRate),rub(d.rev)].map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+    return '<tr>'+[src[1],p,rub(d.budget),number(d.leads),rub(d.leadCost),number(d.td),number(d.sales),rub(d.cac),rate(d.leadDealRate),rub(d.rev)].map((v,i)=>'<td'+(i>1?' data-caption="'+['','','Бюджет','Лиды','Цена лида','Тест-драйвы','Сделки','CAC','Конверсия','Выручка'][i]+'"':'')+'>'+v+'</td>').join('')+'</tr>';
    }).join('')).join('')}</tbody></table></div></section>`;
  }
  root.addEventListener('click',e=>{
