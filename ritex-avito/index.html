@@ -282,12 +282,22 @@ td:first-child .between{gap:5px}.price{display:inline-block;margin-bottom:2px}.m
 @media(max-width:790px){.head #period{width:auto;margin-right:0;font-size:12px}.foot{flex-wrap:wrap}#sync{font-size:11px}.datefields{gap:5px}}
 @media(max-width:600px){.head #period{width:100%;justify-content:center}.head{gap:10px}}
 #refreshStatus{font-size:13px;margin:0 0 12px;padding:9px 14px;background:var(--cb-glass);border-radius:14px}#manual:disabled{opacity:.55} @media(max-width:620px){.head .actions{width:100%;justify-content:space-between}.head #period{order:0;width:auto}.head .cb-btn{font-size:11px;padding:0 9px}}
+</style><style id="multi-project-style">
+.project-switch{display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid var(--cb-line);border-radius:14px;background:var(--cb-glass-3);color:var(--cb-text);font:inherit;max-width:230px}
+.project-switch select{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;max-width:175px;cursor:pointer}
+.project-switch option{color:#14202a;background:#fff}
+#external-project{display:none;margin:18px auto;max-width:1500px;padding:0 16px}
+#external-project .project-note{padding:14px 18px;background:var(--cb-glass-3);border:1px solid var(--cb-line);border-radius:16px;margin-bottom:12px}
+#external-project iframe{width:100%;height:calc(100vh - 180px);min-height:640px;border:1px solid var(--cb-line);border-radius:18px;background:white}
+body.external-active main{display:none}
+body.external-active #external-project{display:block}
+@media(max-width:700px){.project-switch{max-width:100%;width:100%}.project-switch select{max-width:none;flex:1}#external-project iframe{min-height:650px}}
 </style></head>
 <body class="cb" data-palette="mono" data-theme="light">
 <div class="cb-mesh" aria-hidden="true"><i></i><i></i><i></i></div>
 <main>
 <header class="head"><div class="brand"><span class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M2 12 12 2l10 10v5L12 7 2 17zm4 4 6-6 6 6v6h-4v-5h-4v5H6z"/></svg></span><span><b>Ritex Group</b><small>Авито × amoCRM</small></span></div>
-<button id="period" data-act="period" aria-haspopup="dialog" class="date flex" title="Выбрать период"></button>
+<label class="project-switch" title="Переключить проект"><span>Проект</span><select id="project-select" aria-label="Выбрать проект"><option value="0">Ritex Group</option><option value="1">Жилищный Фонд</option><option value="2">КапиталСтрой</option><option value="3">Продом</option><option value="4">Pro wood</option><option value="5">Эверест</option></select></label><button id="period" data-act="period" aria-haspopup="dialog" class="date flex" title="Выбрать период"></button>
 <div class="actions">
 <button class="round" data-act="method" aria-label="Как считаем" title="Как считаем" id="info"></button>
 <button class="round" data-act="theme" aria-label="Сменить тему" title="Сменить тему" id="theme"></button>
@@ -689,4 +699,21 @@ $('#planner').oninput=()=>{planCompute();if($('#pgoal').validity.valid&&$('#pcap
 for(let id of ['overviewTab','planTab'])$('#'+id).onclick=()=>{let on=id==='planTab';$('#list').hidden=on;$('#planner').hidden=!on;$('#csv').hidden=on;$('#overviewTab').setAttribute('aria-pressed',String(!on));$('#planTab').setAttribute('aria-pressed',String(on))};
 restoreRange();nav();loadPeriod();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('#modal').open){if(preset!=='custom')[from,to]=rangeFor(preset);loadPeriod()}});
+</script><section id="external-project" aria-live="polite"><div class="project-note"><strong id="external-name"></strong><p>Данные проекта открыты из основного дашборда. Выберите нужный проект в его разделе «Проекты». Статистика Ritex не подставляется другим проектам.</p><a href="../" target="_blank" rel="noopener">Открыть основной дашборд отдельно ↗</a></div><iframe id="external-frame" title="Основной дашборд проектов" loading="lazy"></iframe></section>
+<script>
+(function(){
+const select=document.getElementById('project-select'),section=document.getElementById('external-project'),frame=document.getElementById('external-frame');
+const names=["Ritex Group","Жилищный Фонд","КапиталСтрой","Продом","Pro wood","Эверест"];
+function switchProject(){
+ const i=Number(select.value),external=i!==0;
+ document.body.classList.toggle('external-active',external);
+ document.getElementById('external-name').textContent=names[i];
+ document.title=external?names[i]+' · Проекты':'Ritex Group · Авито и amoCRM';
+ if(external&&!frame.getAttribute('src'))frame.src='../';
+ try{localStorage.setItem('dashboard.selectedProject',String(i))}catch(e){}
+}
+select.addEventListener('change',switchProject);
+try{const saved=Number(localStorage.getItem('dashboard.selectedProject'));if(Number.isInteger(saved)&&saved>=0&&saved<names.length)select.value=String(saved)}catch(e){}
+switchProject();
+})();
 </script></body></html>
