@@ -286,12 +286,7 @@ td:first-child .between{gap:5px}.price{display:inline-block;margin-bottom:2px}.m
 .project-switch{display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid var(--cb-line);border-radius:14px;background:var(--cb-glass-3);color:var(--cb-text);font:inherit;max-width:230px}
 .project-switch select{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;max-width:175px;cursor:pointer}
 .project-switch option{color:#14202a;background:#fff}
-#external-project{display:none;margin:18px auto;max-width:1500px;padding:0 16px}
-#external-project .project-note{padding:14px 18px;background:var(--cb-glass-3);border:1px solid var(--cb-line);border-radius:16px;margin-bottom:12px}
-#external-project iframe{width:100%;height:calc(100vh - 180px);min-height:640px;border:1px solid var(--cb-line);border-radius:18px;background:white}
-body.external-active main{display:none}
-body.external-active #external-project{display:block}
-@media(max-width:700px){.project-switch{max-width:100%;width:100%}.project-switch select{max-width:none;flex:1}#external-project iframe{min-height:650px}}
+#template-note{display:none;margin:12px 0;padding:12px 16px;border-radius:14px;background:var(--cb-glass-3);border:1px solid var(--cb-line)}body.template-active #template-note{display:block}
 </style></head>
 <body class="cb" data-palette="mono" data-theme="light">
 <div class="cb-mesh" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -302,7 +297,7 @@ body.external-active #external-project{display:block}
 <button class="round" data-act="method" aria-label="Как считаем" title="Как считаем" id="info"></button>
 <button class="round" data-act="theme" aria-label="Сменить тему" title="Сменить тему" id="theme"></button>
 <button class="round" data-act="palette" aria-label="Оформление" title="Оформление" id="paint"></button>
-<button class="cb-btn" id="manual" data-act="manual"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11a9 9 0 0 0-15-6L3 8m0-6v6h6M3 13a9 9 0 0 0 15 6l3-3m0 6v-6h-6"/></svg>Обновить данные</button><button class="cb-btn cb-btn-ink" data-act="export" id="csv"></button></div></header>
+<button class="cb-btn" id="manual" data-act="manual"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11a9 9 0 0 0-15-6L3 8m0-6v6h6M3 13a9 9 0 0 0 15 6l3-3m0 6v-6h-6"/></svg>Обновить данные</button><button class="cb-btn cb-btn-ink" data-act="export" id="csv"></button></div></header><div id="template-note">Шаблон аналитики · данные для этого проекта пока не подключены. Все показатели пустые.</div>
 <style>
 #list[hidden],#planner[hidden]{display:none!important}
 #monthbar,.pcontrols,.pnav,.pmetric{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -513,12 +508,12 @@ function periodRows(reports,lo,hi){
 function setOptions(){
  for(const [k,l] of [['category','Все категории'],['city','Все города']]){
  const el=$('#'+k),old=el.value;
- el.innerHTML='<option value="">'+l+'</option>'+[...new Set([...BASE,...DATA].map(r=>r[k]))].sort((a,b)=>a.localeCompare(b,'ru')).map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+ el.innerHTML='<option value="">'+l+'</option>'+[...new Set((window.dashboardTemplateMode?DATA:[...BASE,...DATA]).map(r=>r[k]))].sort((a,b)=>a.localeCompare(b,'ru')).map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
  el.value=old;el.onchange=table
  }
 }
 let pendingRefresh=null;
-async function manualRefresh(){
+async function manualRefresh(){if(window.dashboardTemplateMode)return;
  const b=$('#manual'),status=$('#refreshStatus');
  if(b.disabled)return;
  b.disabled=true;status.hidden=false;status.textContent='Отправляю запрос…';
@@ -546,6 +541,8 @@ function showRefresh(){
 try{pendingRefresh=JSON.parse(localStorage.getItem('ritex.pending.v1'))}catch{}
 
 async function loadPeriod(){
+ if(window.dashboardTemplateMode){++seq;clearTimeout(pollTimer);cache=new Map();DATA=[];unavailable=true;partial=true;$('#sync').textContent='Нет подключённых данных · шаблон';$('#sync').classList.remove('pending');$('#csv').disabled=true;$('#manual').disabled=true;$('#pdates').textContent='Нет данных CRM';setOptions();table();planInit();return;}
+ $('#manual').disabled=false;
  const ticket=++seq;clearTimeout(pollTimer);refreshTitle();
  const out=$('#sync'),panel=$('#list');
  $('#pdates').textContent='Загрузка · '+formatDate(from)+' — '+formatDate(to);$('#csv').disabled=true;panel.setAttribute('aria-busy','true');out.textContent='Обновляю данные…';out.classList.remove('pending');
@@ -699,21 +696,20 @@ $('#planner').oninput=()=>{planCompute();if($('#pgoal').validity.valid&&$('#pcap
 for(let id of ['overviewTab','planTab'])$('#'+id).onclick=()=>{let on=id==='planTab';$('#list').hidden=on;$('#planner').hidden=!on;$('#csv').hidden=on;$('#overviewTab').setAttribute('aria-pressed',String(!on));$('#planTab').setAttribute('aria-pressed',String(on))};
 restoreRange();nav();loadPeriod();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('#modal').open){if(preset!=='custom')[from,to]=rangeFor(preset);loadPeriod()}});
-</script><section id="external-project" aria-live="polite"><div class="project-note"><strong id="external-name"></strong><p>Данные проекта открыты из основного дашборда. Выберите нужный проект в его разделе «Проекты». Статистика Ritex не подставляется другим проектам.</p><a href="../" target="_blank" rel="noopener">Открыть основной дашборд отдельно ↗</a></div><iframe id="external-frame" title="Основной дашборд проектов" loading="lazy"></iframe></section>
-<script>
+</script><script>
 (function(){
-const select=document.getElementById('project-select'),section=document.getElementById('external-project'),frame=document.getElementById('external-frame');
-const names=["Ritex Group","Жилищный Фонд","КапиталСтрой","Продом","Pro wood","Эверест"];
-function switchProject(){
- const i=Number(select.value),external=i!==0;
- document.body.classList.toggle('external-active',external);
- document.getElementById('external-name').textContent=names[i];
- document.title=external?names[i]+' · Проекты':'Ritex Group · Авито и amoCRM';
- if(external&&!frame.getAttribute('src'))frame.src='../';
- try{localStorage.setItem('dashboard.selectedProject',String(i))}catch(e){}
+const names=["Ritex Group","Жилищный Фонд","КапиталСтрой","Продом","Pro wood","Эверест"],select=document.getElementById('project-select'),brand=document.querySelector('.head .brand b'),subtitle=document.querySelector('.head .brand small');
+function apply(){
+const i=Number(select.value),empty=i!==0;
+window.dashboardTemplateMode=empty;
+document.body.classList.toggle('template-active',empty);
+brand.textContent=names[i];subtitle.textContent=empty?'Авито × CRM · шаблон':'Авито × amoCRM';
+document.title=names[i]+' · Авито и CRM';
+try{localStorage.setItem('dashboard.selectedProject',String(i))}catch(e){}
+if(typeof loadPeriod==='function')loadPeriod();
 }
-select.addEventListener('change',switchProject);
-try{const saved=Number(localStorage.getItem('dashboard.selectedProject'));if(Number.isInteger(saved)&&saved>=0&&saved<names.length)select.value=String(saved)}catch(e){}
-switchProject();
+select.addEventListener('change',apply);
+try{const i=Number(localStorage.getItem('dashboard.selectedProject'));if(Number.isInteger(i)&&i>=0&&i<names.length)select.value=String(i)}catch(e){}
+apply();
 })();
 </script></body></html>
